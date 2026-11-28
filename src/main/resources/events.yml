@@ -1,0 +1,1497 @@
+# Events. Every event has the same structure; "settings" holds event-specific options.
+# Placeholders: {event} {description} {minutes} {time}  (airdrop adds {status} {coords} {crates})
+scheduler:
+  enabled: true
+  warnings: [300, 60, 10]    # seconds before a scheduled start
+  warning-sound: {sound: "block.note_block.pling", volume: 0.8, pitch: 1.2}
+events:
+  vulnerable:
+    enabled: true
+    display-name: "vulnerable"
+    description: "everyone's max health is reduced"
+    color: "#ffcfca"
+    gradient: ["#8B53F8", "#E9D8FF", "#8B53F8"]   # title gradient (dark, light, dark)
+    aliases: [vuln, frail, halfhearts]
+    duration-minutes: 30
+    cooldown-minutes: 0
+    bossbar:
+      enabled: true
+      text: "{event} : {time}"
+      color: PURPLE
+      style: NOTCHED_10
+      gradient: ["#8B53F8", "#E9D8FF", "#8B53F8"]   # this event's own bar + GUI name colours (dark, light, dark)
+      countdown: true
+    sounds:
+      start: {sound: "block.respawn_anchor.charge", volume: 0.8, pitch: 1.0}
+      end: {sound: "ui.toast.challenge_complete", volume: 0.7, pitch: 1.0}
+    titles:
+      start: {title: "<#A5B8FF>{event}", subtitle: "<#A5B8FF>{description}"}
+      end: {title: "<#A5B8FF>{event} ended", subtitle: ""}
+    messages:
+      join:
+        - "everyone's max health is reduced to {hearts} hearts"
+        - "you still regenerate normally, the limit only lasts until the event ends"
+        - "it ends in {time}"
+      start:
+        text: "<#E3948F>{event} <#FFFFFF>started for <#FFFFFF>{minutes}m<#AAAAAA>: {description}"
+        sound: {sound: "block.note_block.chime", volume: 0.6, pitch: 1.4}
+      end:
+        text: "<#E3948F>{event} <#FFFFFF>has ended."
+        sound: {sound: "block.note_block.bass", volume: 0.6, pitch: 1.0}
+    start-animation:
+      enabled: true
+      duration-ticks: 40
+      interval-ticks: 5
+      layers:
+        ring: {shape: ring, particle: DUST, color: "#ffcfca", size: 1.0, count: 36, radius: 2.5, radius-jitter: 0.1, y-jitter: 0.05, height: 1.0, particles-min: 1, particles-max: 1, spin: 10.0}
+        burst: {shape: burst, particle: DUST, color: "#ffcfca", size: 0.8, count: 20, radius-min: 0.5, radius-max: 2.0, height: 1.0, particles-min: 1, particles-max: 1}
+    aura:
+      enabled: false
+      interval-ticks: 10
+      layers:
+        helix: {shape: helix, particle: DUST, color: "#ffcfca", size: 0.6, count: 16, radius: 0.8, height: 0.1, rise: 2.0, turns: 2.0, spin: 20.0, particles-min: 1, particles-max: 1}
+    schedule:
+      mode: off            # off | times | interval
+      times: ["19:00"]     # "19:00" or "SAT 20:00"
+      days: [ALL]          # ALL or MONDAY, TUESDAY ...
+      interval-minutes: 180
+    settings:
+      hearts: 7.5          # 7.5 hearts = 15 hp
+  shieldless:
+    enabled: true
+    display-name: "shieldless"
+    description: "players cannot use shields"
+    color: "#d8b04a"
+    gradient: ["#27E4F5", "#C6F6FB", "#27E4F5"]   # title gradient (dark, light, dark)
+    aliases: [shield, shields, noshield]
+    duration-minutes: 30
+    cooldown-minutes: 0
+    bossbar:
+      enabled: true
+      text: "{event} : {time}"
+      color: BLUE
+      style: NOTCHED_6
+      gradient: ["#27E4F5", "#C6F6FB", "#27E4F5"]   # this event's own bar + GUI name colours (dark, light, dark)
+      countdown: true
+    sounds:
+      start: {sound: "item.shield.break", volume: 0.8, pitch: 1.0}
+      end: {sound: "block.amethyst_block.resonate", volume: 0.8, pitch: 1.0}
+    titles:
+      start: {title: "<#A5B8FF>{event}", subtitle: "<#A5B8FF>{description}"}
+      end: {title: "<#A5B8FF>{event} ended", subtitle: ""}
+    messages:
+      join:
+        - "shields cannot be raised or used"
+        - "you cannot craft new shields either"
+        - "a raised shield is lowered automatically"
+      start:
+        text: "<#E3948F>{event} <#FFFFFF>started for <#FFFFFF>{minutes}m<#AAAAAA>: {description}"
+        sound: {sound: "block.note_block.chime", volume: 0.6, pitch: 1.4}
+      end:
+        text: "<#E3948F>{event} <#FFFFFF>has ended."
+        sound: {sound: "block.note_block.bass", volume: 0.6, pitch: 1.0}
+    start-animation:
+      enabled: true
+      duration-ticks: 40
+      interval-ticks: 5
+      layers:
+        ring: {shape: ring, particle: DUST, color: "#d8b04a", size: 1.0, count: 36, radius: 2.5, radius-jitter: 0.1, y-jitter: 0.05, height: 1.0, particles-min: 1, particles-max: 1, spin: 10.0}
+        burst: {shape: burst, particle: DUST, color: "#d8b04a", size: 0.8, count: 20, radius-min: 0.5, radius-max: 2.0, height: 1.0, particles-min: 1, particles-max: 1}
+    aura:
+      enabled: false
+      interval-ticks: 10
+      layers:
+        helix: {shape: helix, particle: DUST, color: "#d8b04a", size: 0.6, count: 16, radius: 0.8, height: 0.1, rise: 2.0, turns: 2.0, spin: 20.0, particles-min: 1, particles-max: 1}
+    schedule:
+      mode: off            # off | times | interval
+      times: ["19:00"]     # "19:00" or "SAT 20:00"
+      days: [ALL]          # ALL or MONDAY, TUESDAY ...
+      interval-minutes: 180
+    settings:
+      block-raising: true
+      block-damage-blocking: true
+      block-crafting: true
+      cooldown-ticks: 60
+  golden_trees:
+    enabled: true
+    display-name: "golden tree"
+    description: "leaves drop golden apples instead of apples"
+    color: "#e8c670"
+    gradient: ["#E8B923", "#FFF3B0", "#E8B923"]   # title gradient (dark, light, dark)
+    aliases: [goldentrees, golden_trees, golden, trees, apples]
+    duration-minutes: 30
+    cooldown-minutes: 0
+    bossbar:
+      enabled: true
+      text: "{event} : {time}"
+      color: YELLOW
+      style: PROGRESS
+      gradient: ["#E8B923", "#FFF3B0", "#E8B923"]   # this event's own bar + GUI name colours (dark, light, dark)
+      countdown: true
+    sounds:
+      start: {sound: "block.amethyst_block.resonate", volume: 0.8, pitch: 1.2}
+      end: {sound: "entity.player.levelup", volume: 0.8, pitch: 1.0}
+    titles:
+      start: {title: "<#A5B8FF>{event}", subtitle: "<#A5B8FF>{description}"}
+      end: {title: "<#A5B8FF>{event} ended", subtitle: ""}
+    messages:
+      join:
+        - "leaves drop golden apples instead of apples"
+        - "break or let leaves decay to get them"
+        - "shears and silk touch still drop the leaf itself"
+      start:
+        text: "<#E3948F>{event} <#FFFFFF>started for <#FFFFFF>{minutes}m<#AAAAAA>: {description}"
+        sound: {sound: "block.note_block.chime", volume: 0.6, pitch: 1.4}
+      end:
+        text: "<#E3948F>{event} <#FFFFFF>has ended."
+        sound: {sound: "block.note_block.bass", volume: 0.6, pitch: 1.0}
+    start-animation:
+      enabled: true
+      duration-ticks: 40
+      interval-ticks: 5
+      layers:
+        ring: {shape: ring, particle: DUST, color: "#e8c670", size: 1.0, count: 36, radius: 2.5, radius-jitter: 0.1, y-jitter: 0.05, height: 1.0, particles-min: 1, particles-max: 1, spin: 10.0}
+        burst: {shape: burst, particle: DUST, color: "#e8c670", size: 0.8, count: 20, radius-min: 0.5, radius-max: 2.0, height: 1.0, particles-min: 1, particles-max: 1}
+    aura:
+      enabled: false
+      interval-ticks: 10
+      layers:
+        helix: {shape: helix, particle: DUST, color: "#e8c670", size: 0.6, count: 16, radius: 0.8, height: 0.1, rise: 2.0, turns: 2.0, spin: 20.0, particles-min: 1, particles-max: 1}
+    schedule:
+      mode: off            # off | times | interval
+      times: ["19:00"]     # "19:00" or "SAT 20:00"
+      days: [ALL]          # ALL or MONDAY, TUESDAY ...
+      interval-minutes: 180
+    settings:
+      drop-item: GOLDEN_APPLE
+      replace-apples: true
+      drop-chance: 6.0     # percent chance per broken/decayed leaf (vanilla apple chance is about 0.5)
+      amount-min: 1
+      amount-max: 1
+      block-swap:          # optional client-side visual swap (never changes the world)
+        enabled: false
+        from: [OAK_LEAVES, DARK_OAK_LEAVES]
+        to: FLOWERING_AZALEA_LEAVES
+        radius: 8
+        interval-seconds: 5
+  anonymous:
+    enabled: true
+    display-name: "anonymous"
+    description: "everyone shares the same name"
+    color: "#ffd7ca"
+    gradient: ["#7B7F9E", "#E4E6F5", "#7B7F9E"]   # title gradient (dark, light, dark)
+    aliases: [anon, anonym, hidden]
+    duration-minutes: 30
+    cooldown-minutes: 0
+    bossbar:
+      enabled: true
+      text: "{event} : {time}"
+      color: WHITE
+      style: NOTCHED_12
+      gradient: ["#7B7F9E", "#E4E6F5", "#7B7F9E"]   # this event's own bar + GUI name colours (dark, light, dark)
+      countdown: true
+    sounds:
+      start: {sound: "entity.enderman.teleport", volume: 0.8, pitch: 0.8}
+      end: {sound: "entity.illusioner.cast_spell", volume: 0.8, pitch: 1.0}
+    titles:
+      start: {title: "<#A5B8FF>{event}", subtitle: "<#A5B8FF>{description}"}
+      end: {title: "<#A5B8FF>{event} ended", subtitle: ""}
+    messages:
+      join:
+        - "everyone shares the same name and skin"
+        - "chat names, tab list and nametags are hidden"
+        - "join, quit, death and advancement messages are hidden"
+      start:
+        text: "<#E3948F>{event} <#FFFFFF>started for <#FFFFFF>{minutes}m<#AAAAAA>: {description}"
+        sound: {sound: "block.note_block.chime", volume: 0.6, pitch: 1.4}
+      end:
+        text: "<#E3948F>{event} <#FFFFFF>has ended."
+        sound: {sound: "block.note_block.bass", volume: 0.6, pitch: 1.0}
+    start-animation:
+      enabled: true
+      duration-ticks: 40
+      interval-ticks: 5
+      layers:
+        ring: {shape: ring, particle: DUST, color: "#ffd7ca", size: 1.0, count: 36, radius: 2.5, radius-jitter: 0.1, y-jitter: 0.05, height: 1.0, particles-min: 1, particles-max: 1, spin: 10.0}
+        burst: {shape: burst, particle: DUST, color: "#ffd7ca", size: 0.8, count: 20, radius-min: 0.5, radius-max: 2.0, height: 1.0, particles-min: 1, particles-max: 1}
+    aura:
+      enabled: false
+      interval-ticks: 10
+      layers:
+        helix: {shape: helix, particle: DUST, color: "#ffd7ca", size: 0.6, count: 16, radius: 0.8, height: 0.1, rise: 2.0, turns: 2.0, spin: 20.0, particles-min: 1, particles-max: 1}
+    schedule:
+      mode: off            # off | times | interval
+      times: ["19:00"]     # "19:00" or "SAT 20:00"
+      days: [ALL]          # ALL or MONDAY, TUESDAY ...
+      interval-minutes: 180
+    settings:
+      name: "Anonymous"
+      chat-format: "<#FFFFFF>{name} <#555555>» <#FFFFFF>"
+      hide-join-quit: true
+      hide-death-messages: true
+      hide-advancements: true
+      tablist-mode: ANON   # ANON, BLANK or OFF
+      reveal-to-admins: true   # players with eventcore.bypass see the real name in brackets
+      skin:                    # everyone gets this skin while the event runs (needs Paper's profile API)
+        enabled: true
+        url: "http://textures.minecraft.net/texture/1a4af718455d4aab528e7a61f86fa25e6a369d1768dcb13f7df319a713eb810b"
+        slim: false
+  glow:
+    enabled: true
+    display-name: "glow"
+    description: "everyone glows"
+    color: "#f1d58f"
+    gradient: ["#7CF54A", "#E3FFD1", "#7CF54A"]   # title gradient (dark, light, dark)
+    aliases: [glowing]
+    duration-minutes: 30
+    cooldown-minutes: 0
+    bossbar:
+      enabled: true
+      text: "{event} : {time}"
+      color: GREEN
+      style: NOTCHED_20
+      gradient: ["#7CF54A", "#E3FFD1", "#7CF54A"]   # this event's own bar + GUI name colours (dark, light, dark)
+      countdown: true
+    sounds:
+      start: {sound: "block.conduit.activate", volume: 0.8, pitch: 1.0}
+      end: {sound: "block.beacon.deactivate", volume: 0.8, pitch: 1.0}
+    titles:
+      start: {title: "<#A5B8FF>{event}", subtitle: "<#A5B8FF>{description}"}
+      end: {title: "<#A5B8FF>{event} ended", subtitle: ""}
+    messages:
+      join:
+        - "every player glows and can be seen through walls"
+        - "the outline cannot be removed until the event ends"
+      start:
+        text: "<#E3948F>{event} <#FFFFFF>started for <#FFFFFF>{minutes}m<#AAAAAA>: {description}"
+        sound: {sound: "block.note_block.chime", volume: 0.6, pitch: 1.4}
+      end:
+        text: "<#E3948F>{event} <#FFFFFF>has ended."
+        sound: {sound: "block.note_block.bass", volume: 0.6, pitch: 1.0}
+    start-animation:
+      enabled: true
+      duration-ticks: 40
+      interval-ticks: 5
+      layers:
+        ring: {shape: ring, particle: DUST, color: "#f1d58f", size: 1.0, count: 36, radius: 2.5, radius-jitter: 0.1, y-jitter: 0.05, height: 1.0, particles-min: 1, particles-max: 1, spin: 10.0}
+        burst: {shape: burst, particle: DUST, color: "#f1d58f", size: 0.8, count: 20, radius-min: 0.5, radius-max: 2.0, height: 1.0, particles-min: 1, particles-max: 1}
+    aura:
+      enabled: false
+      interval-ticks: 10
+      layers:
+        helix: {shape: helix, particle: DUST, color: "#f1d58f", size: 0.6, count: 16, radius: 0.8, height: 0.1, rise: 2.0, turns: 2.0, spin: 20.0, particles-min: 1, particles-max: 1}
+    schedule:
+      mode: off            # off | times | interval
+      times: ["19:00"]     # "19:00" or "SAT 20:00"
+      days: [ALL]          # ALL or MONDAY, TUESDAY ...
+      interval-minutes: 180
+    settings: {}           # outline colours come from the palette
+  elo_buff:
+    enabled: true
+    display-name: "DuoDeck"
+    description: "all elo gains are boosted"
+    color: "#f7e2ad"
+    gradient: ["#F54AA8", "#FFD1EA", "#F54AA8"]   # title gradient (dark, light, dark)
+    aliases: [duodeck, duo, elo, elobuff, doubleelo, 2xelo]   # typed names only; tab completion shows just "duodeck"
+    duration-minutes: 30
+    cooldown-minutes: 0
+    bossbar:
+      enabled: true
+      text: "{event} : {time}"
+      color: PINK
+      style: NOTCHED_6
+      gradient: ["#F54AA8", "#FFD1EA", "#F54AA8"]   # this event's own bar + GUI name colours (dark, light, dark)
+      countdown: true
+    sounds:
+      start: {sound: "ui.toast.challenge_complete", volume: 0.7, pitch: 1.2}
+      end: {sound: "block.note_block.bell", volume: 0.8, pitch: 1.0}
+    titles:
+      start: {title: "<#A5B8FF>{event}", subtitle: "<#A5B8FF>{description}"}
+      end: {title: "<#A5B8FF>{event} ended", subtitle: ""}
+    messages:
+      join:
+        - "every elo gain (kills and playtime) is multiplied by {multiplier}x"
+        - "losses are not changed"
+      start:
+        text: "<#E3948F>{event} <#FFFFFF>started for <#FFFFFF>{minutes}m<#AAAAAA>: {description}"
+        sound: {sound: "block.note_block.chime", volume: 0.6, pitch: 1.4}
+      end:
+        text: "<#E3948F>{event} <#FFFFFF>has ended."
+        sound: {sound: "block.note_block.bass", volume: 0.6, pitch: 1.0}
+    start-animation:
+      enabled: true
+      duration-ticks: 40
+      interval-ticks: 5
+      layers:
+        ring: {shape: ring, particle: DUST, color: "#f7e2ad", size: 1.0, count: 36, radius: 2.5, radius-jitter: 0.1, y-jitter: 0.05, height: 1.0, particles-min: 1, particles-max: 1, spin: 10.0}
+        burst: {shape: burst, particle: DUST, color: "#f7e2ad", size: 0.8, count: 20, radius-min: 0.5, radius-max: 2.0, height: 1.0, particles-min: 1, particles-max: 1}
+    aura:
+      enabled: false
+      interval-ticks: 10
+      layers:
+        helix: {shape: helix, particle: DUST, color: "#f7e2ad", size: 0.6, count: 16, radius: 0.8, height: 0.1, rise: 2.0, turns: 2.0, spin: 20.0, particles-min: 1, particles-max: 1}
+    schedule:
+      mode: off            # off | times | interval
+      times: ["19:00"]     # "19:00" or "SAT 20:00"
+      days: [ALL]          # ALL or MONDAY, TUESDAY ...
+      interval-minutes: 180
+    settings:
+      multiplier: 1.5                  # every Elo gain (kills and playtime) is multiplied by this
+      plugin: "ReliqueOnlineAPI"       # the plugin that owns the Elo (needs the patch shipped with EventCore)
+  miners_haven:
+    enabled: true
+    display-name: "Miners Haven"
+    description: "all ore drops are doubled"
+    color: "#d8b04a"
+    gradient: ["#D08A3C", "#F6E2C8", "#D08A3C"]   # title gradient (dark, light, dark)
+    aliases: [minershaven, miners, miner, haven, ores, doubleores, goldfrenzy, frenzy]
+    duration-minutes: 30
+    cooldown-minutes: 0
+    bossbar:
+      enabled: true
+      text: "{event} : {time}"
+      color: YELLOW
+      style: NOTCHED_12
+      gradient: ["#D08A3C", "#F6E2C8", "#D08A3C"]   # this event's own bar + GUI name colours (dark, light, dark)
+      countdown: true
+    sounds:
+      start: {sound: "block.smithing_table.use", volume: 0.8, pitch: 1.0}
+      end: {sound: "entity.experience_orb.pickup", volume: 0.8, pitch: 1.0}
+    titles:
+      start: {title: "<#A5B8FF>{event}", subtitle: "<#A5B8FF>{description}"}
+      end: {title: "<#A5B8FF>{event} ended", subtitle: ""}
+    messages:
+      join:
+        - "every ore drops double while the event runs"
+        - "coal, iron, copper, gold, redstone, lapis, diamond, emerald and quartz"
+        - "silk touch gets no bonus"
+      start:
+        text: "<#E3948F>{event} <#FFFFFF>started for <#FFFFFF>{minutes}m<#AAAAAA>: {description}"
+        sound: {sound: "block.note_block.chime", volume: 0.6, pitch: 1.4}
+      end:
+        text: "<#E3948F>{event} <#FFFFFF>has ended."
+        sound: {sound: "block.note_block.bass", volume: 0.6, pitch: 1.0}
+    start-animation:
+      enabled: true
+      duration-ticks: 40
+      interval-ticks: 5
+      layers:
+        ring: {shape: ring, particle: DUST, color: "#d8b04a", size: 1.0, count: 36, radius: 2.5, radius-jitter: 0.1, y-jitter: 0.05, height: 1.0, particles-min: 1, particles-max: 1, spin: 10.0}
+        burst: {shape: burst, particle: DUST, color: "#d8b04a", size: 0.8, count: 20, radius-min: 0.5, radius-max: 2.0, height: 1.0, particles-min: 1, particles-max: 1}
+    aura:
+      enabled: false
+      interval-ticks: 10
+      layers:
+        helix: {shape: helix, particle: DUST, color: "#d8b04a", size: 0.6, count: 16, radius: 0.8, height: 0.1, rise: 2.0, turns: 2.0, spin: 20.0, particles-min: 1, particles-max: 1}
+    schedule:
+      mode: off            # off | times | interval
+      times: ["19:00"]     # "19:00" or "SAT 20:00"
+      days: [ALL]          # ALL or MONDAY, TUESDAY ...
+      interval-minutes: 180
+    settings:
+      multiplier: 2         # 2 = double drops (Fortune still applies first, then the result is multiplied)
+      blocks: [COAL_ORE, DEEPSLATE_COAL_ORE, IRON_ORE, DEEPSLATE_IRON_ORE, COPPER_ORE, DEEPSLATE_COPPER_ORE, GOLD_ORE, DEEPSLATE_GOLD_ORE, NETHER_GOLD_ORE, REDSTONE_ORE, DEEPSLATE_REDSTONE_ORE, LAPIS_ORE, DEEPSLATE_LAPIS_ORE, DIAMOND_ORE, DEEPSLATE_DIAMOND_ORE, EMERALD_ORE, DEEPSLATE_EMERALD_ORE, NETHER_QUARTZ_ORE]   # add ANCIENT_DEBRIS here if you want it doubled too
+      bonus-sound: {sound: "entity.experience_orb.pickup", volume: 0.6, pitch: 1.6}
+  healthy_feeder:
+    enabled: true
+    display-name: "Healthy Feeder"
+    description: "golden apples give 4 absorption hearts instead of 2"
+    color: "#d8b04a"
+    gradient: ["#2FD06B", "#CCF7DC", "#2FD06B"]   # title gradient (dark, light, dark)
+    aliases: [healthyfeeder, feeder, healthy, feed, goldenapple, absorption]
+    duration-minutes: 30
+    cooldown-minutes: 0
+    bossbar:
+      enabled: true
+      text: "{event} : {time}"
+      color: GREEN
+      style: PROGRESS
+      gradient: ["#2FD06B", "#CCF7DC", "#2FD06B"]   # this event's own bar + GUI name colours (dark, light, dark)
+      countdown: true
+    sounds:
+      start: {sound: "block.note_block.harp", volume: 0.8, pitch: 1.2}
+      end: {sound: "entity.experience_orb.pickup", volume: 0.8, pitch: 1.0}
+    titles:
+      start: {title: "<#A5B8FF>{event}", subtitle: "<#A5B8FF>{description}"}
+      end: {title: "<#A5B8FF>{event} ended", subtitle: ""}
+    messages:
+      join:
+        - "golden apples give {hearts} absorption hearts instead of 2"
+        - "the extra hearts come on top of your normal health"
+        - "enchanted golden apples are unchanged"
+      start:
+        text: "<#E3948F>{event} <#FFFFFF>started for <#FFFFFF>{minutes}m<#AAAAAA>: {description}"
+        sound: {sound: "block.note_block.chime", volume: 0.6, pitch: 1.4}
+      end:
+        text: "<#E3948F>{event} <#FFFFFF>has ended."
+        sound: {sound: "block.note_block.bass", volume: 0.6, pitch: 1.0}
+    start-animation:
+      enabled: true
+      duration-ticks: 40
+      interval-ticks: 5
+      layers:
+        ring: {shape: ring, particle: DUST, color: "#d8b04a", size: 1.0, count: 36, radius: 2.5, radius-jitter: 0.1, y-jitter: 0.05, height: 1.0, particles-min: 1, particles-max: 1, spin: 10.0}
+        burst: {shape: burst, particle: DUST, color: "#d8b04a", size: 0.8, count: 20, radius-min: 0.5, radius-max: 2.0, height: 1.0, particles-min: 1, particles-max: 1}
+    aura:
+      enabled: false
+      interval-ticks: 10
+      layers:
+        helix: {shape: helix, particle: DUST, color: "#d8b04a", size: 0.6, count: 16, radius: 0.8, height: 0.1, rise: 2.0, turns: 2.0, spin: 20.0, particles-min: 1, particles-max: 1}
+    schedule:
+      mode: off            # off | times | interval
+      times: ["19:00"]     # "19:00" or "SAT 20:00"
+      days: [ALL]          # ALL or MONDAY, TUESDAY ...
+      interval-minutes: 180
+    settings:
+      absorption-hearts: 4.0   # vanilla golden apple = 2 hearts
+      include-enchanted: false # true = enchanted golden apples are topped up to this amount too
+  locator_bar:
+    enabled: true
+    display-name: "locator bar"
+    description: "the locator bar is on, invisibility is disabled"
+    color: "#ffe4d5"
+    gradient: ["#4A5BFF", "#D3D8FF", "#4A5BFF"]   # title gradient (dark, light, dark)
+    aliases: [locator, locatorbar, bar]
+    duration-minutes: 60
+    cooldown-minutes: 0
+    bossbar:
+      enabled: true
+      text: "{event} : {time}"
+      color: BLUE
+      style: NOTCHED_10
+      gradient: ["#4A5BFF", "#D3D8FF", "#4A5BFF"]   # this event's own bar + GUI name colours (dark, light, dark)
+      countdown: true
+    sounds:
+      start: {sound: "block.beacon.power_select", volume: 0.8, pitch: 1.0}
+      end: {sound: "block.respawn_anchor.set_spawn", volume: 0.8, pitch: 1.0}
+    titles:
+      start: {title: "<#A5B8FF>{event}", subtitle: "<#A5B8FF>{description}"}
+      end: {title: "<#A5B8FF>{event} ended", subtitle: ""}
+    messages:
+      join:
+        - "the locator bar is on, you can see other players on it"
+        - "invisibility is disabled (potions, clouds, arrows ...)"
+        - "team home, warp and echest commands are blocked"
+      start:
+        text: "<#E3948F>{event} <#FFFFFF>started for <#FFFFFF>{minutes}m<#AAAAAA>: {description}"
+        sound: {sound: "block.note_block.chime", volume: 0.6, pitch: 1.4}
+      end:
+        text: "<#E3948F>{event} <#FFFFFF>has ended."
+        sound: {sound: "block.note_block.bass", volume: 0.6, pitch: 1.0}
+    start-animation:
+      enabled: true
+      duration-ticks: 40
+      interval-ticks: 5
+      layers:
+        ring: {shape: ring, particle: DUST, color: "#ffe4d5", size: 1.0, count: 36, radius: 2.5, radius-jitter: 0.1, y-jitter: 0.05, height: 1.0, particles-min: 1, particles-max: 1, spin: 10.0}
+        burst: {shape: burst, particle: DUST, color: "#ffe4d5", size: 0.8, count: 20, radius-min: 0.5, radius-max: 2.0, height: 1.0, particles-min: 1, particles-max: 1}
+    aura:
+      enabled: false
+      interval-ticks: 10
+      layers:
+        helix: {shape: helix, particle: DUST, color: "#ffe4d5", size: 0.6, count: 16, radius: 0.8, height: 0.1, rise: 2.0, turns: 2.0, spin: 20.0, particles-min: 1, particles-max: 1}
+    schedule:
+      mode: off            # off | times | interval
+      times: ["19:00"]     # "19:00" or "SAT 20:00"
+      days: [ALL]          # ALL or MONDAY, TUESDAY ...
+      interval-minutes: 180
+    settings:
+      worlds: []             # empty = all worlds
+      block-invisibility: true
+      blocked-causes: [POTION_DRINK, POTION_SPLASH, POTION_EFFECT_CLOUD, AREA_EFFECT_CLOUD, ARROW, BEACON, FOOD, PLUGIN]
+      sweep-seconds: 5
+      blocked-commands:
+        - "team home"
+        - "team warp"
+        - "team echest"
+      command-aliases:       # extra aliases of the first word (server aliases are detected automatically)
+        team: [t]
+  random_target:
+    enabled: true
+    display-name: "random target"
+    description: "everyone hunts a random player, top killers are on the scoreboard"
+    color: "#f5b7a5"
+    gradient: ["#F5424B", "#FFD0D3", "#F5424B"]   # title gradient (dark, light, dark)
+    aliases: [randomtarget, rtarget, target]
+    duration-minutes: 30
+    cooldown-minutes: 0
+    display-mode: BOSSBAR     # the action bar belongs to the target display, so the countdown stays in the bossbar
+    bossbar:
+      enabled: true
+      text: "{event} : {time}"
+      color: RED
+      style: NOTCHED_6
+      gradient: ["#F5424B", "#FFD0D3", "#F5424B"]   # this event's own bar + GUI name colours (dark, light, dark)
+      countdown: true
+    sounds:
+      start: {sound: "event.raid.horn", volume: 0.6, pitch: 1.0}
+      end: {sound: "ui.toast.challenge_complete", volume: 0.8, pitch: 1.0}
+    titles:                   # no "end" title on purpose: the top killer title is shown instead (messages.yml random-target.winner-title)
+      start: {title: "<#A5B8FF>{event}", subtitle: "<#A5B8FF>{description}"}
+    messages:
+      join:
+        - "you are hunting a random player: their name and distance are in your action bar"
+        - "your locator bar points at your target (if enabled)"
+        - "if your target stays offline for 2 minutes you get a new one"
+        - "the top 3 killers are on the scoreboard, the top killer is announced at the end"
+      start:
+        text: "<#E3948F>{event} <#FFFFFF>started for <#FFFFFF>{minutes}m<#AAAAAA>: {description}"
+        sound: {sound: "block.note_block.chime", volume: 0.6, pitch: 1.4}
+      end:
+        text: "<#E3948F>{event} <#FFFFFF>has ended."
+        sound: {sound: "block.note_block.bass", volume: 0.6, pitch: 1.0}
+    start-animation:
+      enabled: true
+      duration-ticks: 40
+      interval-ticks: 5
+      layers:
+        ring: {shape: ring, particle: DUST, color: "#f5b7a5", size: 1.0, count: 36, radius: 2.5, radius-jitter: 0.1, y-jitter: 0.05, height: 1.0, particles-min: 1, particles-max: 1, spin: 10.0}
+        burst: {shape: burst, particle: DUST, color: "#f5b7a5", size: 0.8, count: 20, radius-min: 0.5, radius-max: 2.0, height: 1.0, particles-min: 1, particles-max: 1}
+    aura:
+      enabled: false
+      interval-ticks: 10
+      layers:
+        helix: {shape: helix, particle: DUST, color: "#f5b7a5", size: 0.6, count: 16, radius: 0.8, height: 0.1, rise: 2.0, turns: 2.0, spin: 20.0, particles-min: 1, particles-max: 1}
+    schedule:
+      mode: off            # off | times | interval
+      times: ["19:00"]     # "19:00" or "SAT 20:00"
+      days: [ALL]          # ALL or MONDAY, TUESDAY ...
+      interval-minutes: 180
+    settings:
+      locator-bar: true             # true = locator bar gamerule is switched on and points at the target, false = action bar only
+      worlds: []                    # empty = all worlds (locator bar gamerule)
+      reassign-after-seconds: 120   # a target offline this long is replaced by another random player
+      update-ticks: 10              # action bar + locator range refresh
+      locator-filter: true          # shrink each hunter's locator bar range to the target's distance (see README)
+      locator-margin: 3.0           # extra blocks added to that range
+      head: true                    # player head in the action bar (SkinsRestorer skin + premium UUID)
+      head-fallback: "⌖"            # shown when heads are unsupported or the skin is still loading
+      skin-refresh-minutes: 10
+      scoreboard:
+        enabled: true
+        title: "top kills"          # small caps, centred; lines are centred under it
+        colors: {first: "#FFD700", second: "#C0C0C0", third: "#CD7F32"}   # gold, gray, bronze
+  airdrop:
+    enabled: true
+    display-name: "airdrop"
+    description: "loot crates fall from the sky"
+    color: "#d8b04a"
+    gradient: ["#FF7A59", "#FFD9CF", "#FF7A59"]   # title gradient (dark, light, dark)
+    aliases: [drop, airdrops, crate, crates]
+    duration-minutes: 35   # code enforces at least incoming + fall + 5 min
+    cooldown-minutes: 0
+    bossbar:
+      enabled: true
+      text: "{event} : {time}"
+      color: YELLOW
+      style: NOTCHED_20
+      gradient: ["#FF7A59", "#FFD9CF", "#FF7A59"]   # this event's own bar + GUI name colours (dark, light, dark)
+      countdown: true
+    sounds:
+      start: {sound: "entity.firework_rocket.launch", volume: 0.5, pitch: 1.0}
+      end: {sound: "block.beacon.deactivate", volume: 0.4, pitch: 0.8}
+    titles:
+      start: {title: "<#A5B8FF>{event}", subtitle: "<#A5B8FF>{description}"}
+      end: {title: "<#A5B8FF>{event} ended", subtitle: ""}
+    messages:
+      join:
+        - "lootdrops fall from the sky: watch the bossbar for the time or coordinates"
+        - "a crate is locked for a few seconds after landing"
+        - "punch the crate until its health is gone to open it, the last hit takes the loot"
+        - "chat shows who is hitting it and the top 3 hitters"
+      start:
+        text: "<#E3948F>{event} <#FFFFFF>started for <#FFFFFF>{minutes}m<#AAAAAA>: {description}"
+        sound: {sound: "block.note_block.chime", volume: 0.3, pitch: 1.0}
+      end:
+        text: "<#E3948F>{event} <#FFFFFF>has ended."
+        sound: {sound: "block.note_block.bass", volume: 0.3, pitch: 0.8}
+    start-animation:
+      enabled: true
+      duration-ticks: 40
+      interval-ticks: 5
+      layers:
+        ring: {shape: ring, particle: DUST, color: "#d8b04a", size: 1.0, count: 36, radius: 2.5, radius-jitter: 0.1, y-jitter: 0.05, height: 1.0, particles-min: 1, particles-max: 1, spin: 10.0}
+        burst: {shape: burst, particle: DUST, color: "#d8b04a", size: 0.8, count: 20, radius-min: 0.5, radius-max: 2.0, height: 1.0, particles-min: 1, particles-max: 1}
+    aura:
+      enabled: false
+      interval-ticks: 10
+      layers:
+        helix: {shape: helix, particle: DUST, color: "#d8b04a", size: 0.6, count: 16, radius: 0.8, height: 0.1, rise: 2.0, turns: 2.0, spin: 20.0, particles-min: 1, particles-max: 1}
+    schedule:
+      mode: off            # off | times | interval
+      times: ["19:00"]     # "19:00" or "SAT 20:00"
+      days: [ALL]          # ALL or MONDAY, TUESDAY ...
+      interval-minutes: 180
+    settings:
+      bossbar-text: "Lootdrop {status} | {coords}"   # incoming: {coords} = countdown, landed: crate coordinates
+      bossbar-text-falling: "Lootdrop {status} | {coords} | {fall_time}"   # while a crate falls: coordinates + time to land
+      status:
+        waiting: "Incoming"
+        falling: "Falling"
+        landed: "Landed"
+        done: "Done"
+      spawn:
+        incoming-seconds: 30      # "Lootdrop Incoming | 30 Seconds" before the first crate starts to fall
+        interval-seconds: 120
+        max-crates: 5
+        stop-spawning-seconds-before-end: 60
+        mode: AREA             # AREA (square around world spawn) or AROUND_PLAYER
+        worlds: []
+        min-distance: 30.0
+        max-distance: 120.0
+        area:
+          world: "world"
+          use-world-spawn: true   # centre = world spawn, otherwise center-x / center-z
+          center-x: 0.0
+          center-z: 0.0
+          half-size: 4000         # blocks to EACH side of the centre (a 8000 x 8000 square)
+        avoid-liquids: true
+        max-attempts: 8
+      fall:
+        min-height: 100.0         # spawn height above the surface (never below 100)
+        duration-minutes: 25.0    # smooth descent: the crate takes exactly this long to reach the ground
+        trail-interval-ticks: 2
+        sound-range: 0            # 0 = play at the plain volume below (quiet); above 0 raises the volume so it carries that far
+        sound-height: 25.0        # the falling sound only plays when the crate is this close above the ground
+        marker:                   # ring on the surface that shows where the crate lands (tier coloured)
+          enabled: true
+          use-tier-color: true
+          interval-ticks: 10
+          layers:
+            ring: {shape: ring, particle: DUST, size: 1.6, radius: 4.0, count: 56, height: 0.15, particles-min: 1, particles-max: 1, force: true}
+            inner: {shape: ring, particle: DUST, size: 1.2, radius: 2.0, count: 28, height: 0.15, particles-min: 1, particles-max: 1, force: true}
+        easing: LINEAR         # LINEAR or EASE_IN
+        sound: {sound: "item.elytra.flying", volume: 0.35, pitch: 0.5}
+        sound-interval-ticks: 20
+        trail: {shape: scatter, particle: END_ROD, count: 10, radius-min: 0.1, radius-max: 0.6, y-min: 0.2, y-max: 3.0, particles-min: 1, particles-max: 2}   # sparkling column above the falling crate
+        hologram-offset: 1.6
+        announce:                 # sent the moment a crate starts to fall: where it is coming down
+          show-title: true
+          chat:
+            text: "<g>{tier_plain} lootdrop is falling at {world} {x} {y} {z}. Lands in {time_fmt}.</g>"
+            sound: {sound: "entity.firework_rocket.launch", volume: 0.3, pitch: 0.8}
+          title: {title: "<g>{tier_plain} lootdrop falling</g>", subtitle: "<g>{x} {y} {z}</g>"}
+        flare: {shape: spiral, particle: END_ROD, count: 30, radius: 0.3, height: 0.0, rise: 25.0, turns: 6.0, spin: 12.0, particles-min: 1, particles-max: 1}
+      crate:                     # the crate you see is a block display; the shulker is only its invisible hitbox
+        enabled: true            # false = the old visible shulker
+        size: 2.0                # edge length in blocks: 2 = a 2x2x2 crate (the shulker hitbox is scaled to match)
+        model: balloon           # balloon = plain-block hot-air balloon + lead ropes + burner flame, NO resource pack needed (tier coloured) | pack = same with the EventCore-SupplyDrop-Pack models | legacy = old crate + chicken parachute
+        body: DARK_OAK_PLANKS    # wooden supply crate, same for every tier: plank body ...
+        frame: DARK_OAK_LOG      # ... a frame of 12 beams (none of the parts overlap, so nothing flickers) ...
+        cross: SPRUCE_PLANKS     # ... and one diagonal board on each side face (crate.single-diagonal: false = X on all 6 faces)
+        beams: true              # false = no frame
+        cross-bars: true         # false = no X
+        glow: true               # tier coloured outline, visible from far away (like a supply drop marker)
+        view-range: 2.0          # 1.0 = 64 blocks; 2.0 = seen from twice as far
+        spin: true               # slow tumble while it falls
+        spin-degrees-per-second: 90
+        tilt-degrees: 22         # the crate falls tilted
+        shake: true              # every hit shakes the crate
+        teleport-duration: 4     # ticks of smoothing between movement steps (keep equal to move-interval-ticks)
+        move-interval-ticks: 4   # how often the crate parts are moved while it falls (less = smoother, more entity work)
+      parachute:                 # chickens leashed to the crate (shulker). Off by default: the crate tumbles down.
+        enabled: false
+        chickens: 5
+        height: 3.2
+        radius: 1.4
+      land:
+        smoke: {shape: spiral, particle: CLOUD, count: 24, radius: 0.4, height: 0.0, rise: 18.0, turns: 4.0, spin: 8.0, particles-min: 1, particles-max: 1}
+        sound: {sound: "entity.generic.explode", volume: 0.5, pitch: 0.6}
+        shockwave:
+          enabled: true
+          ticks: 12
+          radius-start: 0.5
+          radius-end: 7.0
+          layer: {shape: ring, particle: CLOUD, count: 40, height: 0.2, particles-min: 1, particles-max: 1}
+        title: {title: "<g>{tier_plain} lootdrop landed</g>", subtitle: "<g>{x} {y} {z}</g>"}
+        chat:
+          text: "<g>{tier_plain} lootdrop landed at {world} {x} {y} {z}</g>"
+          sound: {sound: "block.note_block.bell", volume: 0.3, pitch: 0.8}
+        broadcast-title: true
+        blast:                   # right after the fall: explosion, flames, debris, smoke cloud and sound
+          enabled: true
+          smoke: 60
+        smoke-column: true       # a thin smoke column keeps showing where the landed crate is
+        lock-seconds: 3
+        expire-seconds: 600
+        ambient-sound: {sound: "item.elytra.flying", volume: 0.3, pitch: 0.5}   # low-pitched elytra wind next to the landed crate
+        ambient-interval-ticks: 60
+        ambient-range: 0          # 0 = quiet plain volume
+        sound-range: 0            # 0 = plain volume (quiet); above 0 = carries that many blocks
+      hit:
+        damage-per-hit: 1
+        announce-first-hit: true   # chat line the first time each player hits a crate
+        first-chat:
+          text: "<g>{player} is hitting a {tier_plain} lootdrop at {x} {y} {z}</g>"
+          sound: {sound: "none"}
+        top-count: 3               # chat ranking when the crate opens: 1-2-3
+        top-header: "<g>top hitters of the {tier_plain} lootdrop:</g>"
+        top-line: "<g>#{rank} {player} - {damage} hits</g>"
+        sound: {sound: "block.copper.hit", volume: 0.9, pitch: 1.0}          # tiers override this with their own pitch
+        extra-sounds:                                                       # layered on every hit, pitch is randomised a little
+          chain: {sound: "block.chain.hit", volume: 0.6, pitch: 1.0}
+          clang: {sound: "item.shield.block", volume: 0.35, pitch: 1.3}
+          ping: {sound: "block.copper_bulb.hit", volume: 0.5, pitch: 1.2}
+        actionbar: "<n>{bar} <color:#fffbf0>{hp}</color><color:#ffd7ca>/{max}</color></n>"
+      open:
+        sound: {sound: "block.shulker_box.open", volume: 0.6, pitch: 1.0}
+        scatter:                 # the loot bursts out and lands on the ground around the crate (nothing goes straight into an inventory)
+          enabled: true          # false = give it to the player who opened the crate
+          horizontal-min: 0.12   # how far the items fly
+          horizontal-max: 0.38
+          up: 0.42               # how high they pop
+          pickup-delay-ticks: 15
+          glow: false            # white outline on the dropped items
+        extra-sounds:
+          clang: {sound: "block.copper.break", volume: 0.8, pitch: 0.9}
+          latch: {sound: "block.chain.break", volume: 0.6, pitch: 1.0}
+        chat:
+          text: "<g>{player} opened a {tier_plain} lootdrop</g>"
+          sound: {sound: "entity.player.levelup", volume: 0.3, pitch: 1.0}
+        particles:
+          burst: {shape: burst, particle: DUST, color: "#fffbf0", size: 1.0, count: 30, radius-min: 0.5, radius-max: 2.0, height: 0.8, particles-min: 1, particles-max: 1}
+      messages:
+        show-still-falling: true
+        still-falling: "<color:#ffcfca>this crate is still falling!</color>"
+        locked: "<color:#ffcfca>this crate is locked for {seconds}s</color>"
+      hologram:
+        enabled: true
+        offset: 0.45          # gap above the crate top
+        scale: 1.1
+        falling: "<n>{tier} <color:#fffbf0>Supply Drop</color><newline><color:#ffd7ca>Landing in <color:#fffbf0>{time_fmt}</color></color></n>"
+        locked: "<n>{tier} <color:#fffbf0>Supply Drop</color> <color:#ffd7ca>- Locked <color:#fffbf0>{seconds}s</color></color></n>"
+        ready: "<n>{tier} <color:#fffbf0>Supply Drop</color> <color:#ffd7ca>- <color:#fffbf0>{pct}%</color></color><newline>{bar}</n>"
+      tiers:
+        iron:
+          display-name: "iron"
+          rarity: "common"
+          weight: 55.0
+          health: 40
+          shulker-color: YELLOW
+          gradient: ["#ffe4d5", "#ffcfca"]
+          trail: {shape: scatter, particle: DUST, color: "#ffd7ca", size: 1.0, count: 12, radius-min: 0.1, radius-max: 0.6, y-min: 0.2, y-max: 3.0, particles-min: 1, particles-max: 2}
+          land-particles:
+            ring: {shape: ring, particle: DUST, color: "#ffd7ca", size: 1.2, count: 30, radius: 2.0, height: 0.3, particles-min: 1, particles-max: 1}
+          sounds:
+            land: {sound: "entity.generic.explode", volume: 0.5, pitch: 0.7}
+            hit: {sound: "block.copper.hit", volume: 0.9, pitch: 1.4}
+            open: {sound: "block.shulker_box.open", volume: 0.6, pitch: 1.0}
+        gold:
+          display-name: "gold"
+          rarity: "uncommon"
+          weight: 28.0
+          health: 60
+          shulker-color: ORANGE
+          gradient: ["#f1d58f", "#d8b04a"]
+          trail: {shape: scatter, particle: DUST, color: "#e8c670", size: 1.0, count: 12, radius-min: 0.1, radius-max: 0.6, y-min: 0.2, y-max: 3.0, particles-min: 1, particles-max: 2}
+          land-particles:
+            ring: {shape: ring, particle: DUST, color: "#e8c670", size: 1.2, count: 30, radius: 2.0, height: 0.3, particles-min: 1, particles-max: 1}
+          sounds:
+            land: {sound: "entity.generic.explode", volume: 0.5, pitch: 0.65}
+            hit: {sound: "block.copper.hit", volume: 0.9, pitch: 1.2}
+            open: {sound: "block.shulker_box.open", volume: 0.6, pitch: 1.0}
+        diamond:
+          display-name: "diamond"
+          rarity: "rare"
+          weight: 13.0
+          health: 90
+          shulker-color: RED
+          gradient: ["#fff0cc", "#f7e2ad"]
+          trail: {shape: scatter, particle: DUST, color: "#fff0cc", size: 1.0, count: 12, radius-min: 0.1, radius-max: 0.6, y-min: 0.2, y-max: 3.0, particles-min: 1, particles-max: 2}
+          land-particles:
+            ring: {shape: ring, particle: DUST, color: "#fff0cc", size: 1.2, count: 30, radius: 2.0, height: 0.3, particles-min: 1, particles-max: 1}
+          sounds:
+            land: {sound: "entity.generic.explode", volume: 0.5, pitch: 0.6}
+            hit: {sound: "block.copper.hit", volume: 0.9, pitch: 1.0}
+            open: {sound: "block.shulker_box.open", volume: 0.6, pitch: 1.0}
+        netherite:
+          display-name: "netherite"
+          rarity: "legendary"
+          weight: 4.0
+          health: 140
+          shulker-color: BLACK
+          gradient: ["#ffcfca", "#d8b04a"]
+          trail: {shape: scatter, particle: DUST, color: "#ffcfca", size: 1.0, count: 12, radius-min: 0.1, radius-max: 0.6, y-min: 0.2, y-max: 3.0, particles-min: 1, particles-max: 2}
+          land-particles:
+            ring: {shape: ring, particle: DUST, color: "#ffcfca", size: 1.2, count: 30, radius: 2.0, height: 0.3, particles-min: 1, particles-max: 1}
+          sounds:
+            land: {sound: "entity.generic.explode", volume: 0.5, pitch: 0.5}
+            hit: {sound: "block.copper.hit", volume: 0.9, pitch: 0.75}
+            open: {sound: "block.shulker_box.open", volume: 0.6, pitch: 1.0}
+  egg_hunt:
+    enabled: true
+    display-name: "egg hunt"
+    description: "find the hidden eggs and climb the leaderboard"
+    color: "#f1d58f"
+    gradient: ["#4DF0C0", "#D6FFF1", "#4DF0C0"]   # title gradient (dark, light, dark)
+    aliases: [egghunt, eggs, easter]
+    duration-minutes: 30
+    cooldown-minutes: 0
+    bossbar:
+      enabled: true
+      text: "{event} : {time}"
+      color: GREEN
+      style: NOTCHED_10
+      gradient: ["#4DF0C0", "#D6FFF1", "#4DF0C0"]   # this event's own bar + GUI name colours (dark, light, dark)
+      countdown: true
+    sounds:
+      start: {sound: "entity.chicken.egg", volume: 0.8, pitch: 1.0}
+      end: {sound: "entity.player.levelup", volume: 0.8, pitch: 1.0}
+    titles:
+      start: {title: "<#A5B8FF>{event}", subtitle: "<#A5B8FF>{description}"}
+      end: {title: "<#A5B8FF>{event} ended", subtitle: ""}
+    messages:
+      join:
+        - "eggs are hidden in the event area, click one to collect it"
+        - "every egg can be collected once, rarer eggs give better rewards"
+        - "/egghunt leaderboard shows the top finders, it ends in {time}"
+      start:
+        text: "<#E3948F>{event} <#FFFFFF>started for <#FFFFFF>{minutes}m<#AAAAAA>: {description}"
+        sound: {sound: "block.note_block.chime", volume: 0.6, pitch: 1.4}
+      end:
+        text: "<#E3948F>{event} <#FFFFFF>has ended."
+        sound: {sound: "block.note_block.bass", volume: 0.6, pitch: 1.0}
+    schedule:
+      mode: off            # off | times | interval
+      times: ["19:00"]
+      days: [ALL]
+      interval-minutes: 180
+    settings:
+      area:                      # /egghunt setarea [radius] sets these from where you stand (empty world = main world spawn)
+        world: ""
+        center-x: 0.0
+        center-z: 0.0
+        radius: 100              # square, blocks from the centre
+        min-y: -60
+        max-y: 320
+      eggs:
+        amount: 40               # total eggs, fixed spawns included
+        per-player: true         # true: every player can find every egg once. false: first finder takes the egg
+        end-when-all-found: true # only used when per-player is false
+        underground-percent: 20  # chance an egg is hidden in a cave instead of on the surface
+        min-cover: 1             # solid blocks touching the egg (walls / overhang); relaxed on the last attempts
+        min-spacing: 8           # blocks between two eggs
+        max-attempts: 30         # tries per egg before it is skipped
+        per-tick-batch: 3        # placements started every 2 ticks (keeps chunk loading smooth)
+        fixed-spawns: []         # "x,y,z" in the area world, always get an egg ("/egghunt addspawn")
+        avoid-blocks: [CACTUS, MAGMA_BLOCK, CAMPFIRE, SOUL_CAMPFIRE, ICE, PACKED_ICE, BLUE_ICE]
+      rarities:                  # weight = spawn chance relative to the others; material TURTLE_EGG (eggs: 1-4), DRAGON_EGG or PLAYER_HEAD + texture
+        common:
+          weight: 60
+          display: "common"
+          color: "#ffe4d5"
+          material: TURTLE_EGG
+          eggs: 1
+          sound: {sound: "entity.chicken.egg", volume: 0.8, pitch: 1.2}
+        uncommon:
+          weight: 25
+          display: "uncommon"
+          color: "#ffd7ca"
+          material: TURTLE_EGG
+          eggs: 2
+          sound: {sound: "entity.experience_orb.pickup", volume: 0.8, pitch: 1.1}
+        rare:
+          weight: 12
+          display: "rare"
+          color: "#e8c670"
+          material: TURTLE_EGG
+          eggs: 4
+          sound: {sound: "entity.player.levelup", volume: 0.7, pitch: 1.4}
+          reward: {items: ["EXPERIENCE_BOTTLE:8"], commands: []}
+        legendary:
+          weight: 3
+          display: "legendary"
+          color: "#d8b04a"
+          material: DRAGON_EGG
+          sound: {sound: "ui.toast.challenge_complete", volume: 0.8, pitch: 1.0}
+          reward: {items: ["DIAMOND:4"], commands: []}
+      hints:
+        enabled: true            # a faint particle shows eggs you have not found yet when you are close
+        range: 7.0
+      announce:
+        milestones: [10, 25, 50]   # server-wide message when a player reaches this many eggs
+        time-warnings: [300, 60, 10]
+      leaderboard:
+        size: 10
+        broadcast-minutes: 10      # 0 = never post the standings automatically
+      rewards:
+        milestones:                # given once per player when they reach this many eggs ({player}, {eggs} work in commands)
+          - {eggs: 5, items: ["GOLDEN_CARROT:8"], commands: [], message: "<g>5 eggs found, here is a snack.</g>"}
+          - {eggs: 15, items: ["EXPERIENCE_BOTTLE:32"], commands: []}
+          - {eggs: 30, items: ["DIAMOND:5"], commands: []}
+        placements:                # given when the event ends (place 1 = most eggs)
+          - {place: 1, items: ["DIAMOND:16", "NETHERITE_INGOT:1"], commands: [], message: "<g>first place, congratulations!</g>"}
+          - {place: 2, items: ["DIAMOND:8"], commands: []}
+          - {place: 3, items: ["DIAMOND:4"], commands: []}
+        participation:
+          min-eggs: 1
+          items: ["GOLD_INGOT:4"]
+          commands: []
+      anti-exploit:
+        click-cooldown-ms: 250
+        max-distance: 6.5          # blocks; clicks from further away are ignored
+  natural_disaster:
+    enabled: true
+    display-name: "natural disaster"
+    description: "last player standing inside a shrinking border"
+    color: "#ffcfca"
+    gradient: ["#FF5A1F", "#FFD9C7", "#FF5A1F"]   # title gradient (dark, light, dark)
+    aliases: [disaster, nd, lastman]
+    duration-minutes: 60
+    cooldown-minutes: 0
+    bossbar:
+      enabled: true
+      text: "{event} : {time} | {alive} alive | border {radius}"
+      color: RED
+      style: NOTCHED_12
+      gradient: ["#FF5A1F", "#FFD9C7", "#FF5A1F"]   # this event's own bar + GUI name colours (dark, light, dark)
+      countdown: true
+    sounds:
+      start: {sound: "entity.lightning_bolt.thunder", volume: 0.8, pitch: 1.0}
+      end: {sound: "block.bell.use", volume: 0.8, pitch: 0.8}
+    titles:
+      start: {title: "<#A5B8FF>{event}", subtitle: "<#A5B8FF>{description}"}
+      end: {title: "<#A5B8FF>{event} ended", subtitle: ""}
+    messages:
+      join:
+        - "a menu asks if you want to go to the arena, /tpdisaster opens it again"
+        - "you can enter only once: after you die or leave you cannot come back"
+        - "the border shrinks over time, the last player standing wins"
+        - "it ends in {time}"
+      start:
+        text: "<g>{event} has started: {description}</g>"
+        sound: {sound: "block.note_block.chime", volume: 0.6, pitch: 1.4}
+      end:
+        text: "<#E3948F>{event} <#FFFFFF>has ended."
+        sound: {sound: "block.note_block.bass", volume: 0.6, pitch: 1.0}
+    schedule:
+      mode: off
+      times: ["20:00"]
+      days: [ALL]
+      interval-minutes: 360
+    settings:
+      max-minutes: 60              # /disaster start <minutes> is capped to this
+      protect-arena-entry: true    # players who are not in the event cannot teleport into the arena
+      center:                      # border centre: /disaster setcenter
+        world: ""
+        x: 0.0
+        z: 0.0
+      arena:
+        spawn:                     # /disaster setarena: where players are dropped (empty = around the centre)
+          enabled: false
+          x: 0.5
+          y: 100.0
+          z: 0.5
+          mode: SURFACE            # SURFACE = highest block, FIXED = exactly the saved Y
+      exit:                        # where everyone goes when the event ends or they are eliminated (/disaster setexit; empty world = main spawn)
+        world: ""
+      border:
+        initial-radius: 60         # 60 blocks each side of the centre (120 x 120) at the start
+        shrink-seconds: 3000       # ONE slow, steady shrink like the vanilla border (50 min), ending exactly at the minute below
+        warning-distance: 5        # blocks from the border where the red vignette appears
+        warnings: []               # seconds before a reduction begins (the single shrink starts at once, so none)
+        warning-sound: {sound: "block.note_block.bell", volume: 0.8, pitch: 0.8}
+        shrink-sound: {sound: "entity.ender_dragon.growl", volume: 0.4, pitch: 1.2}
+        phases:                    # radius (blocks each side of the centre) reached at this minute
+          - {minutes: 50, radius: 20}   # stops here after 50 minutes, 20 blocks each side (40 x 40), and stays until the event ends
+        push:                      # players are pushed away from the border so nobody can stand next to it
+          enabled: true
+          distance: 2.0            # blocks from the border where the push starts
+          strength: 0.18           # how hard (velocity per move tick, was 0.45)
+      participants:
+        # nobody is teleported automatically: every online player (and everyone who joins later) gets a Yes / No menu, /tpdisaster opens it again
+        # a player who pressed Yes and died or left cannot enter a second time during the same event
+        join-window-seconds: 60    # no "last player standing" win before this many seconds (people are still choosing in the menu)
+        exclude-gamemodes: [SPECTATOR]
+        use-exempt-permission: false # true = exclude players with eventcore.disaster.exempt
+        join-until-minutes: 25     # /disaster tp and the join menu only work until this many minutes after the event starts (0 = always open); announced to everyone
+        rejoin-seconds: 300        # a player who disconnects may come back within 5 minutes and stays in; later than that they are teleported outside and out of the event (0 = leaving = out at once)
+        spread-radius: 0           # 0 = every player is placed at a random spot anywhere inside the arena (was 35 around the arena spawn); a number = random within that radius
+        grace-seconds: 30          # no player-vs-player damage at the start
+        entry-grace-seconds: 8     # border rules start after everyone has been teleported in
+        heal-on-start: true
+      elimination:
+        out-of-border-damage: 2.0  # per second while outside the shrinking border
+        out-of-border-seconds: 15  # eliminated after this long outside (0 = only the damage)
+        on-eliminated: SPECTATE    # SPECTATE (watch inside the arena) or TELEPORT (straight to the exit)
+        leave-arena-eliminates: true  # warping away from the arena counts as leaving the event
+      winner:
+        tie-breaker: [KILLS, HEALTH, CENTER]   # used when the timer runs out with several players alive
+        fallback: RANDOM           # RANDOM or DRAW (everyone left tied wins)
+      commands:
+        restrict: true
+        scope: EVENT_PLAYERS       # EVENT_PLAYERS or EVERYONE. Players with eventcore.bypass are never restricted
+        allowed: [warp, warps, msg, tell, w, r, reply, rules, helpop]   # everything else is blocked while the event runs
+      difficulty: mid              # easy | mid | hard (default mid). /disaster difficulty opens the menu; the presets are below
+      difficulties:
+        easy: {damage-multiplier: 0.6, two-at-once-chance: 0.1, pause-chance: 0.85, big-chance: 0.1}
+        mid:  {damage-multiplier: 1.0, two-at-once-chance: 0.5, pause-chance: 0.7, big-chance: 0.25}
+        hard: {damage-multiplier: 1.5, two-at-once-chance: 0.85, pause-chance: 0.4, big-chance: 0.45}
+      hazards:                     # disasters: they erode the arena slowly, in small shallow chunks (never down to bedrock)
+        enabled: true
+        chat-announce: false       # false = no "tornado is coming" lines in chat (the action bar already shows what is active); hints are told once per event
+        short-before-end-minutes: 10  # when only this many minutes are left, disasters only run for late-run-seconds (0 = off)
+        late-run-seconds: 5           # length of a disaster in that last stretch (0 = no disasters at all then)
+        start-after-seconds: 5     # the first disaster begins this long after the event starts
+        run-seconds: 120           # "2m": every disaster stays active this long (only 5s in the last 10 minutes, see below); "2m": every disaster stays active this long (storms, hurricane and tornado run non-stop, meteors / geysers strike every min-max seconds); override per disaster with run-seconds
+        max-active: 2              # up to this many disasters in one round; each round randomly has 1 or 2 (chance: two-at-once-chance, set by the difficulty); only this many disasters at the same time = this many entries in the action bar ("hurricane: 2m | meteor: 2m")
+        track-chance: 0.1          # chance that a disaster is aimed at a player (also how often the tornado chases one); otherwise it lands / roams on its own
+        announce-seconds: 10       # the entry turns bold for the last N seconds of its run, then the next disaster of the cycle takes its slot
+        pause-chance: 0.7          # (was 0.4) most rounds are followed by a quiet pause; chance that a finished round is followed by a pause with NO disasters, so players can fight
+        pause-min-seconds: 45      # how long such a pause lasts (random between min and max), shown as "pause: 30s" in the action bar
+        pause-max-seconds: 75
+        max-damage: 20.0           # highest damage of a direct hit (20 = 10 hearts; armor still reduces it)
+        max-fall-damage: 0         # 0 = NO cap on fall damage (launches by tornado, geyser and wind can kill); a number = highest fall damage in half-hearts
+        max-depth: 12              # hard limit: no disaster ever digs deeper than this many blocks below the surface
+        dig-layers-per-tick: 2     # how fast a crater crumbles (lower = slower, more visible, lighter on the server)
+        # ---- performance (lower = lighter on the server) ----
+        blocks-per-tick: 120       # TOTAL blocks all disasters together may remove per server tick; the rest waits for the next tick
+        particle-density: 0.35     # 0.1 - 1.0, scales the particles (fewer particles = less network + client lag)
+        max-displays: 80           # max flying block / funnel entities alive at once
+        # Every disaster has its own action bar colour (color: "#rrggbb"), shown in small caps.
+        underground-glow:          # players who stay underground (caves, mines) longer than this glow until they come up
+          enabled: true
+          after-seconds: 60
+          depth: 5                 # blocks below the surface that count as underground
+        glow:                      # random glow for every player inside the border, so nobody can hide
+          enabled: true
+          min-interval-seconds: 90
+          max-interval-seconds: 180
+          duration-seconds: 10
+        two-at-once-chance: 0.5    # fallback when the difficulty has none: chance that a round has two disasters at once instead of one
+        sizes:                     # tornadoes and meteors get a random size (small / normal / big) and are never announced as "small" or "big"
+          enabled: true
+          small-chance: 0.3
+          big-chance: 0.25         # the difficulty overrides this
+          small-min: 0.5
+          small-max: 0.75
+          big-min: 1.5             # big meteors also make a larger explosion and crater
+          big-max: 2.0
+        wind_charge:               # giant spinning wind charge falls, bursts and throws players away
+          enabled: true
+          color: "#7fffd4"
+          min-seconds: 8           # one wind charge falls every min-max seconds (random) while it runs
+          max-seconds: 12
+          scale: 6.0
+          fall-height: 35
+          radius: 5.0
+          damage: 8.0
+          knockback: 1.6
+          destroy-terrain: true
+          crater-radius: 3
+        meteor:                    # giant falling rock: real crater with a small pit in the middle (no magma blocks are placed)
+          enabled: true
+          color: "#ff8c1a"
+          min-seconds: 10          # one meteor falls every 10-15 seconds (random) for the whole run
+          max-seconds: 15
+          scale: 4.0
+          radius: 5.0
+          crater-radius: 3         # small hole
+          shaft-radius: 1
+          shaft-depth: 4
+          destroy-terrain: true
+          shelter-multiplier: 0.1  # damage multiplier for players underground when it lands (go underground!)
+          shelter-depth: 4         # blocks below the surface that count as sheltered
+          damage: 20.0
+          fire-seconds: 4
+          crater-seconds: 8
+        lava_geyser:               # warning ring, then a REAL lava column that launches and burns (ground is restored after)
+          enabled: true
+          color: "#ff3030"
+          min-seconds: 8           # one geyser erupts every min-max seconds (random) while it runs
+          max-seconds: 12
+          below-chance: 0.15       # chance that it erupts directly under a player (the warning ring shows first); otherwise it opens away from every player
+          min-distance: 10         # otherwise it opens at least this many blocks from the player it was picked for
+          max-distance: 35
+          warning-seconds: 4
+          duration-seconds: 6
+          height: 14
+          radius: 1.8
+          vent-radius: 2.5         # the ground blows open here
+          vent-depth: 9            # shallow vent with a small lava pool at the bottom
+          destroy-terrain: true
+          damage: 12.0
+          launch-height: 40
+        water_geyser:              # warning ring, then a REAL water column that launches players up
+          enabled: true
+          color: "#3aa0ff"
+          min-seconds: 8
+          max-seconds: 12
+          below-chance: 0.15       # chance that it erupts directly under a player (the warning ring shows first); otherwise it opens away from every player
+          min-distance: 10         # otherwise it opens at least this many blocks from the player it was picked for
+          max-distance: 35
+          warning-seconds: 3
+          duration-seconds: 6
+          height: 16
+          radius: 1.8
+          vent-radius: 2.5
+          vent-depth: 7            # shallow vent with a small water pool at the bottom
+          destroy-terrain: true
+          launch-height: 50
+        wind_storm:                # strong gust with wind streaks pushing everybody the same way
+          enabled: true
+          color: "#d8e2dc"
+          strength: 0.9            # (was 0.35) much stronger gusts
+          sweep-radius: 14         # width of the gust front: it sweeps across the arena on its own and only pushes players it passes over
+          sweep-speed: 8.0         # blocks per second the front travels (no player tracking)
+          destroy-terrain: true    # rips random blocks out of the ground along the front
+          rip-per-tick: 1
+          rip-radius: 22
+          max-blocks-per-player: 15
+        tornado:                   # roams the arena for a while, rips blocks out, scours a shallow trench, throws players ~100 blocks
+          enabled: true
+          color: "#c2a878"
+          height: 30
+          radius: 7.0
+          pull: 1.1                # (was 0.45) the tornado drags and throws players much harder
+          speed: 0.2
+          chase-players: false     # false = it roams random waypoints and never hunts a player (true = uses hazards.track-chance)
+          launch-height: 100       # how high the core throws players (blocks)
+          launch-cooldown-seconds: 10
+          max-blocks: 20           # picked-up blocks orbiting at once
+          pick-radius: 5.0
+          picks-per-interval: 2
+          pick-interval-ticks: 4
+          destroy-terrain: true
+          dig-radius: 1            # width of the trench it scours along its path (small = weak digging)
+          dig-depth: 1             # how deep that trench is (1 = it only scuffs the top layer)
+          damage: 8.0
+        earthquake:                # the ground shakes, then a fissure opens a few blocks deep (deepest in the middle) 
+          enabled: true
+          color: "#b5651d"
+          min-seconds: 25          # one fissure every min-max seconds (random) while it runs
+          max-seconds: 35
+          shake-seconds: 6
+          shake-radius: 45
+          underground-hint: true   # players who are still underground when it starts get the hint "do not stay underground" (once per earthquake)
+          underground-depth: 5     # blocks below the surface that count as underground
+          cave-in: true            # EVERY player still underground during the shaking takes damage + nausea + slowness (no hiding in caves or mines)
+          cave-in-damage: 2.0      # per second (2.0 = 1 heart)
+          eject-to-surface: true   # when the shaking ends, anybody still underground is thrown up to the surface
+          length: 44
+          width: 4
+          depth: 8
+          columns-per-tick: 2
+          dig-layers-per-tick: 2
+        laser_sinkhole:            # red orbital laser locks on, burns, leaves a bowl-shaped sinkhole
+          enabled: true
+          color: "#ff2bd6"
+          min-seconds: 15          # one laser strike every min-max seconds (random) while it runs
+          max-seconds: 20
+          charge-seconds: 4
+          burn-seconds: 4
+          radius: 6.0
+          core-depth: 10           # depth in the middle of the bowl
+          rim-depth: 6             # depth towards the edge
+          damage: 6.0              # 6 = 3 hearts to every player the beam touches (straight or diagonal), scaled by the difficulty
+          aim-chance: 0.7          # chance the beam is aimed at a player's position (the warning ring + thin beam show first, so you can dodge)
+          diagonal-chance: 0.4     # chance it is a long diagonal beam (about diagonal-length blocks) instead of a straight one from the sky
+          diagonal-length: 55
+          # every laser also gets a random size (small / normal / big) from hazards.sizes, never announced
+        hurricane:                 # night + rain + a rotating spiral of wind that shoves players around
+          enabled: true
+          color: "#7b6cff"
+          strength: 1.1            # (was 0.45)
+          high-altitude: 30        # players this many blocks above the ground are hit by the hurricane wherever the eye is
+          high-multiplier: 3.0     # ...and shoved this much harder
+          high-damage: 2.0         # ...and take this much damage about every half second (1 = half a heart)
+          sweep-radius: 18         # size of the storm: its eye roams the arena on its own, players inside are shoved round it
+          sweep-speed: 6.0         # blocks per second the eye travels (no player tracking)
+          destroy-terrain: true    # picks up random blocks around the eye and whirls them away
+          rip-per-tick: 1
+          rip-radius: 24
+          max-blocks-per-player: 18
+        meteor_shower:             # the sky darkens and many small meteors rain down non-stop, each one cratering the ground
+          enabled: true
+          color: "#ffd23f"
+          every-seconds: 3         # a meteor this often while it runs (the shower is the only dense one)
+          scale: 3.0
+          radius: 4.0
+          crater-radius: 2
+          shaft-radius: 1
+          shaft-depth: 3
+          destroy-terrain: true
+          damage: 16.0
+          fire-seconds: 3
+          crater-seconds: 4
+        tnt_rain:                  # primed tnt falls from the sky at random spots across the arena (the border): short and light
+          enabled: true
+          color: "#ff5555"
+          run-seconds: 15          # tnt rain only lasts this long (it always stops by itself)
+          every-seconds: 1.0       # one drop this often while it runs
+          per-player: 0.1          # extra tnt per online player each drop
+          max-per-drop: 2          # never more than this many tnt per drop
+          max-total: 25            # hard cap of tnt dropped by one rain
+          drop-height: 30          # blocks above the ground
+          fuse-min-ticks: 50
+          fuse-max-ticks: 80
+          power: 2.5               # explosion size (4 = normal tnt), scaled by the difficulty
+          break-blocks: false      # false = the explosions only hurt players and the ground stays (much lighter); true = they dig craters
+        thunderstorm:              # dark storm; lightning marks a ring near each player, then strikes inside it (it does not follow the player)
+          enabled: true
+          color: "#9dff4a"
+          strike-interval-seconds: 5.0   # per player
+          warning-seconds: 2.0           # the ring stays where it is and the bolt lands in it: step out of it (was 1.2)
+          track-chance: 0.1              # chance that a bolt is aimed near the player at all (was 0.4), otherwise it lands somewhere around
+          aim-offset: 7.0                # an aimed bolt lands up to this many blocks from where the player stood when it locked on
+          random-radius: 14.0            # how far an unaimed bolt can land from the player
+          hit-radius: 2.5
+          damage: 14.0
+          crater-radius: 2
+          ambient-strikes: 2             # extra random bolts per player that wreck the terrain (was 3)
+        lightning:
+          enabled: false           # optional: harmless-looking strikes that damage players standing close
+          interval-seconds: 20
+          offset: 6.0
+          radius: 3.0
+          damage: 6.0
+      rewards:
+        winner:
+          items: ["NETHERITE_INGOT:2", "DIAMOND:32"]
+          commands: []
+          message: "<g>you survived the natural disaster!</g>"
+  quest:
+    enabled: true
+    display-name: "quest event"
+    description: "complete quests, earn points and reach the top 5"
+    color: "#FFD54A"
+    gradient: ["#D9A520", "#FFF0B0", "#D9A520"]   # title gradient (dark, light, dark)
+    aliases: [quests, questevent]
+    random-pool: false         # never picked by the random scheduler: start it with /quest start (reward setup first)
+    duration-minutes: 60       # default length (/quest start [minutes] overrides it)
+    cooldown-minutes: 0
+    bossbar:
+      enabled: true
+      text: "{event} : {time}"
+      color: YELLOW
+      style: NOTCHED_10
+      gradient: ["#D9A520", "#FFF0B0", "#D9A520"]
+      countdown: true
+    sounds:
+      start: {sound: "ui.toast.challenge_complete", volume: 1.0, pitch: 1.0}
+      end: {sound: "entity.player.levelup", volume: 1.0, pitch: 1.0}
+    titles:
+      start: {title: "<#FFD54A>{event}", subtitle: "<#AAAAAA>{description}"}
+      end: {title: "<#FFD54A>{event} ended", subtitle: "<#AAAAAA>check the final standings in chat"}
+    messages:
+      join:
+        - "complete quests to earn points, the top 5 players win the rewards"
+        - "open the quest menu with /quest"
+      start:
+        text: "<#E3948F>{event} <#FFFFFF>started for <#FFFFFF>{minutes}m<#AAAAAA>: {description}. <#FFFFFF>/quest"
+        sound: {sound: "block.note_block.chime", volume: 0.6, pitch: 1.4}
+      end:
+        text: "<#E3948F>{event} <#FFFFFF>has ended."
+        sound: {sound: "block.note_block.bass", volume: 0.6, pitch: 1.0}
+    settings: {}
+
+  chat_question:
+    enabled: true
+    display-name: "chat games"
+    display-mode: NONE        # no bossbar and no action bar for this event
+    announce: false           # no start / end announcement (sound, title, chat line, discord): only the question and the winner are sent
+    description: "answer the question in chat first and win golden apples"
+    color: "#f1d58f"
+    gradient: ["#2E9BFF", "#D4ECFF", "#2E9BFF"]   # title gradient (dark, light, dark)
+    aliases: [chatquestion, chatgames, chat, trivia, quiz]
+    duration-minutes: 10
+    cooldown-minutes: 0
+    bossbar:
+      enabled: false
+      text: "{event} : {time}"
+      color: BLUE
+      style: PROGRESS
+      gradient: ["#2E9BFF", "#D4ECFF", "#2E9BFF"]   # this event's own bar + GUI name colours (dark, light, dark)
+      countdown: true
+    sounds:
+      start: {sound: "block.note_block.bell", volume: 0.8, pitch: 1.3}
+      end: {sound: "ui.toast.challenge_complete", volume: 0.8, pitch: 1.0}
+    titles:
+      winner: {title: "<#A5B8FF>{event}", subtitle: "<#FFFFFF>{player} <#00FF55>won", stay: 60}   # the ONLY title of this event (event name + who won)
+    messages:
+      join:
+        - "questions appear in chat, type the answer in chat"
+        - "the first correct answer wins golden apples"
+        - "the event ends as soon as someone answers"
+      start:
+        text: "<#E3948F>{event} <#FFFFFF>started for <#FFFFFF>{minutes}m<#AAAAAA>: {description}"
+        sound: {sound: "block.note_block.chime", volume: 0.6, pitch: 1.4}
+      end:
+        text: "<#E3948F>{event} <#FFFFFF>has ended."
+        sound: {sound: "block.note_block.bass", volume: 0.6, pitch: 1.0}
+      question:                  # the question is sent in chat only (no title, no action bar). {number} {question} {seconds}
+        text: "<#A5B8FF>Question {number}<#AAAAAA>: <#FFFFFF>{question} <#AAAAAA>({seconds}s)"
+        sound: {sound: "block.note_block.pling", volume: 1.0, pitch: 1.6}
+      winner:
+        text: "<#FFFFFF>{player} <#00FF55>answered correctly <#FFFFFF>and won <#FFD54A>{amount} golden apples<#FFFFFF>!"
+        sound: {sound: "entity.player.levelup", volume: 0.8, pitch: 1.2}
+      expired:
+        text: "<#FF5555>Time is up<#AAAAAA>, nobody answered. <#FFFFFF>Answer: <#FFD54A>{answer}"
+        sound: {sound: "block.note_block.bass", volume: 0.7, pitch: 0.8}
+    start-animation:
+      enabled: false
+    aura:
+      enabled: false
+    schedule:
+      mode: off            # off | times | interval
+      times: ["19:00"]     # "19:00" or "SAT 20:00"
+      days: [ALL]          # ALL or MONDAY, TUESDAY ...
+      interval-minutes: 180
+    settings:
+      first-question-after-seconds: 2   # the first question comes this long after the event starts
+      question-interval-seconds: 3      # an unanswered question is followed by a new one after this pause (never two at once)
+      answer-timeout-seconds: 30        # a question with no correct answer expires after this long
+      hide-correct-answer: true         # the winning message is not shown in chat (so nobody else can copy it)
+      reward:
+        item: GOLDEN_APPLE
+        amounts: [32, 64]               # half a stack or a full stack, picked at random (one of them per win)
+      # Each question has ONE answer (case does not matter). Use "a|b" to accept several answers.
+      questions:
+        - { q: "What is 7 x 8?", a: "56" }
+        - { q: "What is 12 x 12?", a: "144" }
+        - { q: "What is 15 + 27?", a: "42" }
+        - { q: "What is 100 - 37?", a: "63" }
+        - { q: "What is 9 x 9?", a: "81" }
+        - { q: "What is 144 divided by 12?", a: "12" }
+        - { q: "What is 6 x 7?", a: "42" }
+        - { q: "What is 50 + 75?", a: "125" }
+        - { q: "What is 200 - 88?", a: "112" }
+        - { q: "What is 8 x 8?", a: "64" }
+        - { q: "What is the square root of 64?", a: "8" }
+        - { q: "What is 3 to the power of 4?", a: "81" }
+        - { q: "What is 25% of 200?", a: "50" }
+        - { q: "What is 17 x 3?", a: "51" }
+        - { q: "What is 11 x 11?", a: "121" }
+        - { q: "What is 72 divided by 8?", a: "9" }
+        - { q: "What is 13 x 7?", a: "91" }
+        - { q: "What is 5 to the power of 3?", a: "125" }
+        - { q: "What is 50% of 340?", a: "170" }
+        - { q: "How many degrees are in a right angle?", a: "90" }
+        - { q: "How many sides does a hexagon have?", a: "6" }
+        - { q: "What is the square root of 121?", a: "11" }
+        - { q: "What is 2 to the power of 8?", a: "256" }
+        - { q: "What is 19 x 4?", a: "76" }
+        - { q: "What is 10% of 450?", a: "45" }
+        - { q: "What is 16 x 6?", a: "96" }
+        - { q: "How many degrees in a triangle total?", a: "180" }
+        - { q: "What is 63 divided by 9?", a: "7" }
+        - { q: "What is 14 x 8?", a: "112" }
+        - { q: "What is 75% of 80?", a: "60" }
+        - { q: "What planet is closest to the Sun?", a: "mercury" }
+        - { q: "What is the chemical symbol for gold?", a: "au" }
+        - { q: "How many bones are in the adult human body?", a: "206" }
+        - { q: "What gas do plants absorb from the air?", a: "carbon dioxide" }
+        - { q: "What is the chemical symbol for water?", a: "h2o" }
+        - { q: "How many chromosomes do humans have?", a: "46" }
+        - { q: "What is the speed of light in km/s (rounded)?", a: "300000" }
+        - { q: "What planet is known as the Red Planet?", a: "mars" }
+        - { q: "What is the powerhouse of the cell?", a: "mitochondria" }
+        - { q: "What element has the atomic number 1?", a: "hydrogen" }
+        - { q: "How many planets are in our solar system?", a: "8" }
+        - { q: "What is the largest organ in the human body?", a: "skin" }
+        - { q: "What gas makes up most of Earth's atmosphere?", a: "nitrogen" }
+        - { q: "What is the chemical symbol for iron?", a: "fe" }
+        - { q: "What force keeps us on the ground?", a: "gravity" }
+        - { q: "How many chambers does the human heart have?", a: "4" }
+        - { q: "What is the chemical symbol for sodium?", a: "na" }
+        - { q: "What layer protects Earth from UV rays?", a: "ozone" }
+        - { q: "What is the hardest natural substance on Earth?", a: "diamond" }
+        - { q: "How many teeth does an adult human have?", a: "32" }
+        - { q: "What is the most spoken language in the world?", a: "mandarin" }
+        - { q: "How many hours are in a week?", a: "168" }
+        - { q: "How many days are in a leap year?", a: "366" }
+        - { q: "What is the capital of France?", a: "paris" }
+        - { q: "How many seconds are in one hour?", a: "3600" }
+        - { q: "What is the largest ocean on Earth?", a: "pacific" }
+        - { q: "How many minutes are in a day?", a: "1440" }
+        - { q: "What is the tallest mountain in the world?", a: "everest" }
+        - { q: "How many weeks are in a year?", a: "52" }
+        - { q: "What is the capital of Japan?", a: "tokyo" }
+        - { q: "How many continents are there?", a: "7" }
+        - { q: "What is the longest river in the world?", a: "nile" }
+        - { q: "How many zeros are in one million?", a: "6" }
+        - { q: "What is the capital of Australia?", a: "canberra" }
+        - { q: "How many countries are in the world?", a: "195" }
+        - { q: "What currency does Japan use?", a: "yen" }
+        - { q: "What is the smallest country in the world?", a: "vatican" }
+        - { q: "How many letters are in the English alphabet?", a: "26" }
+        - { q: "What is the capital of Brazil?", a: "brasilia" }
+        - { q: "How many sides does an octagon have?", a: "8" }
+        - { q: "What ocean is between Europe and America?", a: "atlantic" }
+        - { q: "What color does red and blue make?", a: "purple" }
+        - { q: "How many strings does a standard guitar have?", a: "6" }
+        - { q: "What is the most popular sport in the world?", a: "football" }
+        - { q: "How many keys does a standard piano have?", a: "88" }
+        - { q: "What is the fastest land animal?", a: "cheetah" }
+        - { q: "How many players are on a football team?", a: "11" }
+        - { q: "What animal is known as the King of the Jungle?", a: "lion" }
+        - { q: "How many players are on a basketball team?", a: "5" }
+        - { q: "What is the largest planet in our solar system?", a: "jupiter" }
+        - { q: "How many players are in a volleyball team?", a: "6" }
+        - { q: "What is the lightest gas?", a: "hydrogen" }
+        - { q: "How many innings are in a baseball game?", a: "9" }
+        - { q: "What is the national animal of Australia?", a: "kangaroo" }
+        - { q: "How long in minutes is a standard football match?", a: "90" }
+        - { q: "What do bees produce?", a: "honey" }
+        - { q: "How many players on each side in rugby union?", a: "15" }
+        - { q: "What is the largest desert in the world?", a: "sahara" }
+        - { q: "How many points is a touchdown worth in American football?", a: "6" }
+        - { q: "What animal has the longest neck?", a: "giraffe" }
+        - { q: "How many players are in a cricket team?", a: "11" }
+        - { q: "What is water's boiling point in Celsius?", a: "100" }
+        - { q: "How many rings are on the Olympic flag?", a: "5" }
+        - { q: "What is the currency of the UK?", a: "pound" }
+        - { q: "How many events are in a decathlon?", a: "10" }
+        - { q: "What is the most abundant metal in Earth's crust?", a: "aluminum" }
+        - { q: "How many gold medals did Usain Bolt win at one Olympics?", a: "3" }
+
+  colour_item:
+    enabled: true
+    display-name: "colour item"
+    display-mode: ACTIONBAR   # the colour item name is shown on the action bar, no bossbar
+    description: "pick up or take any item of the announced colour first and win golden apples"
+    color: "#ff8fd8"
+    gradient: ["#FF5FA2", "#FFD1E8", "#FF5FA2"]   # title gradient (dark, light, dark)
+    aliases: [colouritem, coloritem, colour, color]
+    duration-minutes: 10
+    cooldown-minutes: 0
+    bossbar:
+      enabled: false
+      text: "{event} : {time}"
+      color: PINK
+      style: PROGRESS
+      gradient: ["#FF5FA2", "#FFD1E8", "#FF5FA2"]   # this event's own bar + GUI name colours (dark, light, dark)
+      countdown: true
+    sounds:
+      start: {sound: "block.note_block.bell", volume: 0.8, pitch: 1.3}
+      end: {sound: "ui.toast.challenge_complete", volume: 0.8, pitch: 1.0}
+    titles:
+      winner: {title: "<#FF8FD8>{event}", subtitle: "<#FFFFFF>{player} <#00FF55>won", stay: 60}   # the ONLY title of this event (event name + who won)
+    messages:
+      join:
+        - "the colour is shown on your action bar"
+        - "pick up or take ANY item of that colour first"
+        - "the winner gets golden apples and the event ends"
+      start:
+        text: "<#E3948F>{event} <#FFFFFF>started for <#FFFFFF>{minutes}m<#AAAAAA>: {description}"
+        sound: {sound: "block.note_block.chime", volume: 0.6, pitch: 1.4}
+      end:
+        text: "<#E3948F>{event} <#FFFFFF>has ended."
+        sound: {sound: "block.note_block.bass", volume: 0.6, pitch: 1.0}
+      announce:                  # the colour, sent in chat once. {colour} {colour_raw}
+        text: "<#FF8FD8>Colour<#AAAAAA>: <{colour_raw}>{colour} <#AAAAAA>- <#FFFFFF>be the first to pick up or take any <{colour_raw}>{colour} <#FFFFFF>item!"
+        sound: {sound: "block.note_block.pling", volume: 1.0, pitch: 1.6}
+      winner:
+        text: "<#FFFFFF>{player} <#00FF55>got <{colour_raw}>{item} <#FFFFFF>and won <#FFD54A>{amount} golden apples<#FFFFFF>!"
+        sound: {sound: "entity.player.levelup", volume: 0.8, pitch: 1.2}
+    start-animation:
+      enabled: false
+    aura:
+      enabled: false
+    settings:
+      actionbar: "<#A5B8FF>pick up any <{colour_raw}>{colour} <#A5B8FF>item"   # shown every second, the colour name is in its own colour
+      reward: {item: GOLDEN_APPLE, min: 1, max: 64}         # a random amount from min to max (a stack holds 64)
+      # the colours that can be picked (any item whose name starts with the colour counts: wool, dye, concrete, banners, beds...)
+      colours: [WHITE, ORANGE, MAGENTA, LIGHT_BLUE, YELLOW, LIME, PINK, GRAY, LIGHT_GRAY, CYAN, PURPLE, BLUE, BROWN, GREEN, RED, BLACK]
+    schedule:
+      mode: off            # off | times | interval

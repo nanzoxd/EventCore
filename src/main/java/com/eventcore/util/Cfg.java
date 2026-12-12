@@ -8,6 +8,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -25,7 +28,17 @@ public final class Cfg {
         for (String n : NAMES) {
             File f = new File(pl.getDataFolder(), n + ".yml");
             if (!f.exists()) pl.saveResource(n + ".yml", false);
-            YamlConfiguration y = YamlConfiguration.loadConfiguration(f);
+            YamlConfiguration y = new YamlConfiguration();
+            try { y.load(f); }
+            catch (Exception ex) {
+                // malformed YAML: keep the admin's file as a copy, keep what is already loaded, never overwrite it with defaults
+                File copy = new File(pl.getDataFolder(), n + ".yml.broken-" + System.currentTimeMillis());
+                try { Files.copy(f.toPath(), copy.toPath(), StandardCopyOption.REPLACE_EXISTING); } catch (IOException ignored) { }
+                pl.getLogger().severe(n + ".yml is not valid YAML (" + ex.getMessage() + "). A copy was kept as " + copy.getName()
+                        + (map.containsKey(n) ? "; the previous settings stay active." : "; defaults are used until it is fixed."));
+                if (map.containsKey(n)) continue;
+                y = new YamlConfiguration();
+            }
             // loot.yml is fully admin-managed: never re-add deleted entries from the defaults
             if (!n.equals("loot")) {
                 try (InputStream in = pl.getResource(n + ".yml")) {
@@ -44,8 +57,16 @@ public final class Cfg {
     public synchronized void save(String name) {
         YamlConfiguration y = map.get(name);
         if (y == null) return;
-        try { y.save(new File(pl.getDataFolder(), name + ".yml")); }
-        catch (IOException ex) { pl.getLogger().warning("Could not save " + name + ".yml: " + ex.getMessage()); }
+        File target = new File(pl.getDataFolder(), name + ".yml"), tmp = new File(pl.getDataFolder(), name + ".yml.tmp");
+        try {
+            y.save(tmp);                                             // temp file + move: a crash mid-write can never truncate the real file
+            try { Files.move(tmp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE); }
+            catch (AtomicMoveNotSupportedException ex) { Files.move(tmp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING); }
+        } catch (IOException ex) {
+            //noinspection ResultOfMethodCallIgnored
+            tmp.delete();
+            pl.getLogger().warning("Could not save " + name + ".yml: " + ex.getMessage());
+        }
     }
 
     public synchronized void set(String file, String path, Object value) {

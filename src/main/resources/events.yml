@@ -930,6 +930,101 @@ events:
       anti-exploit:
         click-cooldown-ms: 250
         max-distance: 6.5          # blocks; clicks from further away are ignored
+  ffa:
+    enabled: true
+    display-name: "ffa"
+    description: "free for all: last player standing in a shrinking border"
+    color: "#ffd2a8"
+    gradient: ["#E8590C", "#FFE3CC", "#E8590C"]
+    aliases: [freeforall, free_for_all]
+    duration-minutes: 60
+    cooldown-minutes: 0
+    random-pool: false             # needs a centre (/ffa setcenter) and a kit (/ffa kit create) first, so it is only started by hand
+    bossbar:
+      enabled: true
+      text: "{event} : {time} | {alive} alive | border {radius}"
+      color: RED
+      style: NOTCHED_12
+      gradient: ["#E8590C", "#FFE3CC", "#E8590C"]
+      countdown: true
+    sounds:
+      start: {sound: "entity.ender_dragon.growl", volume: 0.6, pitch: 1.1}
+      end: {sound: "block.bell.use", volume: 0.8, pitch: 0.8}
+    titles:
+      start: {title: "<#FFB27A>{event}", subtitle: "<#FFB27A>{description}"}
+      end: {title: "<#FFB27A>{event} ended", subtitle: ""}
+    messages:
+      join:
+        - "a menu asks if you want to join, /tpffa opens it again"
+        - "your items are saved and come back when you die or leave"
+        - "the border shrinks over time, the last player standing wins"
+        - "it ends in {time}"
+      start:
+        text: "<g>{event} has started: {description}</g>"
+        sound: {sound: "block.note_block.chime", volume: 0.6, pitch: 1.4}
+      end:
+        text: "<#FFB27A>{event} <#FFFFFF>has ended."
+        sound: {sound: "block.note_block.bass", volume: 0.6, pitch: 1.0}
+    schedule:
+      mode: off
+      times: ["20:00"]
+      days: [ALL]
+      interval-minutes: 360
+    settings:
+      kit: ""                      # name of the kit every player receives: /ffa kit create <name> (saves YOUR inventory), /ffa kit set <name>
+      max-minutes: 120             # /ffa start <minutes> is capped to this
+      protect-arena-entry: true    # players who are not in the event cannot teleport into the arena
+      center:                      # border centre: /ffa setcenter
+        world: ""
+        x: 0.0
+        z: 0.0
+      border:
+        initial-radius: 40         # 40 blocks each side of the centre = an 80 x 80 arena at the start
+        shrink-seconds: 600        # every reduction takes this long and ends exactly at the minute below
+        warning-distance: 5
+        warnings: [60, 30, 10]     # seconds before a reduction begins
+        warning-sound: {sound: "block.note_block.bell", volume: 0.8, pitch: 0.8}
+        shrink-sound: {sound: "entity.ender_dragon.growl", volume: 0.4, pitch: 1.2}
+        phases:                    # radius reached at this minute: 40 -> 30 -> 20 -> 10 (80x80 down to 20x20), then it stays
+          - {minutes: 15, radius: 30}
+          - {minutes: 30, radius: 20}
+          - {minutes: 45, radius: 10}
+        push:
+          enabled: true
+          distance: 2.0
+          strength: 0.18
+      participants:
+        join-until-minutes: 25     # the join menu is open for the first 25 minutes (announced to everyone, 0 = always open)
+        exclude-gamemodes: [SPECTATOR, CREATIVE]
+        clear-effects: true        # potion effects are removed on entry so nobody brings buffs in
+        grace-seconds: 10          # nobody can hit or be hit for this long after entering
+        entry-grace-seconds: 8     # border / camping rules start after the teleport has finished
+        rejoin-seconds: 180        # a player who disconnects has 3 minutes to come back; after that they are out and, on their next login, get their items back and are teleported to where they joined from (0 = leaving = out at once)
+      late-entry:                  # optional, off by default: only used with action RETURN
+        seconds: 180               # with RETURN: players who press Yes after this many seconds are sent back to where they opened the menu
+        action: ALLOW              # ALLOW = everybody may join until join-until-minutes. RETURN = late pressers are sent back, nothing is taken
+      anti-camp:
+        max-height: 30             # more than this many blocks above the surface (player-built blocks do not count as surface) is not allowed; 0 = off
+        grace-seconds: 5           # how long a player may stay that high before being teleported down
+      afk:
+        no-combat-seconds: 600     # 10 minutes without combat: teleported to the surface (repeats every 10 minutes); 0 = off
+      glow:
+        no-combat-seconds: 180     # 3 minutes without combat: glowing until the next fight; 0 = off
+      elimination:
+        out-of-border-damage: 2.0  # per second while outside the shrinking border
+        out-of-border-seconds: 15  # eliminated after this long outside (0 = only the damage)
+      winner:
+        tie-breaker: [KILLS, HEALTH, CENTER]   # used when an admin stops the event (or the timer ends) with several players alive
+        fallback: RANDOM           # RANDOM or DRAW (everyone left tied wins)
+      rewards:
+        winner:                    # commands run as console, items go to the winner after their own inventory is back
+          commands: []
+          items: []
+          message: ""
+      commands:
+        restrict: true
+        scope: EVENT_PLAYERS       # EVENT_PLAYERS or EVERYONE. Players with eventcore.bypass are never restricted
+        allowed: [warp, warps, msg, tell, w, r, reply, rules, helpop]
   natural_disaster:
     enabled: true
     display-name: "natural disaster"

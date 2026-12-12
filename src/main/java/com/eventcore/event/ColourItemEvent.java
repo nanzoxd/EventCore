@@ -97,14 +97,14 @@ public final class ColourItemEvent extends GameEvent {
     // ---------------------------------------------------------------------------------------------
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPickup(EntityPickupItemEvent e) {
-        if (!(e.getEntity() instanceof Player p)) return;
+        if (colour == null || !(e.getEntity() instanceof Player p)) return;
         check(p, e.getItem().getItemStack());
     }
 
     /** Taking an item out of a chest, barrel, furnace... (not from the player's own inventory). */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onTake(InventoryClickEvent e) {
-        if (!(e.getWhoClicked() instanceof Player p)) return;
+        if (colour == null || !(e.getWhoClicked() instanceof Player p)) return;
         Inventory clicked = e.getClickedInventory();
         if (clicked == null || clicked.equals(p.getInventory())) return;
         InventoryAction a = e.getAction();

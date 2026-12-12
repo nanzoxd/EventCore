@@ -14,7 +14,7 @@ commands:
     aliases: [ec]
   ritual:
     description: Ritual menu - /ritual schedule opens the ritual scheduler
-    usage: /<command> [schedule | list | cancel <id>]
+    usage: /<command> [schedule | list | cancel <id> | running | stop <no|all> | finish <no|all>]
     permission: eventcore.ritual
   ritualcreator:
     description: Open the Ritual Creator
@@ -60,6 +60,15 @@ commands:
     usage: /<command>
     aliases: [tpdisater, disastertp]
     permission: eventcore.disaster.join
+
+  ffa:
+    description: FFA event - last player standing in a shrinking border, with an admin-made kit
+    usage: /<command> <start|stop|reset|setcenter|status|reload|join|tp|leave|kit>
+    aliases: [freeforall]
+  tpffa:
+    description: Open the menu to join the running FFA
+    usage: /<command>
+    permission: eventcore.ffa.join
 
   quest:
     description: Quest Event - /quest opens the quest menu for everybody
@@ -116,6 +125,25 @@ permissions:
   eventcore.disaster.exempt:
     description: Never drafted into the Natural Disaster
     default: false
+  eventcore.ffa.admin:
+    description: All FFA admin commands (start, stop, reset, setcenter, reload, kit)
+    default: op
+    children:
+      eventcore.ffa.start: true
+      eventcore.ffa.stop: true
+      eventcore.ffa.reset: true
+      eventcore.ffa.reload: true
+      eventcore.ffa.setcenter: true
+      eventcore.ffa.kit: true
+  eventcore.ffa.start: {default: op}
+  eventcore.ffa.stop: {default: op}
+  eventcore.ffa.reset: {default: op}
+  eventcore.ffa.reload: {default: op}
+  eventcore.ffa.setcenter: {default: op}
+  eventcore.ffa.kit: {default: op}
+  eventcore.ffa.status: {default: true}
+  eventcore.ffa.join: {default: true}
+  eventcore.ffa.leave: {default: true}
   eventcore.admin:
     description: All EventCore admin commands
     default: op
@@ -135,6 +163,7 @@ permissions:
       eventcore.bounty: true
       eventcore.egghunt.admin: true
       eventcore.disaster.admin: true
+      eventcore.ffa.admin: true
   eventcore.start: {default: op}
   eventcore.force: {default: op}
   eventcore.rig: {default: op}

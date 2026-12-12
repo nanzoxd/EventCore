@@ -3,6 +3,7 @@ time:
   minutes: 15      # current value (changed by the clock in the GUI)
   min: 1
   max: 60
+max-concurrent: 5         # how many rituals may run at the same time (0 = unlimited)
 keep-chunk-loaded: true   # keeps the ritual chunk loaded so the item never vanishes when nobody is near
 rotation:
   enabled: true

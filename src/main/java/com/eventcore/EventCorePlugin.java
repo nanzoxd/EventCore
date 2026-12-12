@@ -8,6 +8,7 @@ import com.eventcore.command.AltarCommand;
 import com.eventcore.command.BountyCommand;
 import com.eventcore.command.HuntCommand;
 import com.eventcore.command.DisasterCommand;
+import com.eventcore.command.FfaCommand;
 import com.eventcore.command.EggHuntCommand;
 import com.eventcore.command.EventCoreCommand;
 import com.eventcore.command.RitualCommand;
@@ -21,6 +22,7 @@ import com.eventcore.gui.AltarGui;
 import com.eventcore.gui.AltarHubGui;
 import com.eventcore.gui.DisasterDifficultyGui;
 import com.eventcore.gui.DisasterInviteGui;
+import com.eventcore.gui.FfaInviteGui;
 import com.eventcore.gui.LootGui;
 import com.eventcore.gui.RitualGui;
 import com.eventcore.ritual.RitualManager;
@@ -59,6 +61,8 @@ public final class EventCorePlugin extends JavaPlugin {
     public AirdropEvent airdrop;
     public EggHuntEvent eggHunt;
     public NaturalDisasterEvent disaster;
+    public FfaEvent ffa;
+    public FfaInviteGui ffaInviteGui;
     public AltarManager altar;
     public AltarGui altarGui;
     public AltarHubGui altarHub;
@@ -107,6 +111,7 @@ public final class EventCorePlugin extends JavaPlugin {
         altarGui = new AltarGui(this);
         altarHub = new AltarHubGui(this);
         inviteGui = new DisasterInviteGui(this);
+        ffaInviteGui = new FfaInviteGui(this);
         difficultyGui = new DisasterDifficultyGui(this);
         hunt = new HuntManager(this);
         bounty = new BountyManager(this);
@@ -132,6 +137,8 @@ public final class EventCorePlugin extends JavaPlugin {
         disaster = new NaturalDisasterEvent(this);
         events.register(eggHunt);
         events.register(disaster);
+        ffa = new FfaEvent(this);
+        events.register(ffa);
 
         // ---- Quest Event ----
         quest = new com.eventcore.quest.QuestManager(this);
@@ -141,7 +148,7 @@ public final class EventCorePlugin extends JavaPlugin {
         events.register(new com.eventcore.quest.QuestEvent(this));
         quest.enable();
 
-        for (org.bukkit.event.Listener l : new org.bukkit.event.Listener[]{bars, chat, events, ritual, ritualGui, ritualScheduleGui, adminGui, lootGui, altar, altarGui, altarHub, inviteGui, difficultyGui, hunt, bounty, bountyGui, questGui, questAdmin, rewardGui, new com.eventcore.quest.QuestListener(this, quest)})
+        for (org.bukkit.event.Listener l : new org.bukkit.event.Listener[]{bars, chat, events, ritual, ritualGui, ritualScheduleGui, adminGui, lootGui, altar, altarGui, altarHub, inviteGui, ffaInviteGui, difficultyGui, hunt, bounty, bountyGui, questGui, questAdmin, rewardGui, new com.eventcore.quest.QuestListener(this, quest)})
             Bukkit.getPluginManager().registerEvents(l, this);
 
         com.eventcore.quest.QuestCommand questCmd = new com.eventcore.quest.QuestCommand(this, quest);
@@ -172,6 +179,10 @@ public final class EventCorePlugin extends JavaPlugin {
         getCommand("disaster").setExecutor(disasterCmd);
         getCommand("disaster").setTabCompleter(disasterCmd);
         getCommand("tpdisaster").setExecutor(disasterCmd);
+        FfaCommand ffaCmd = new FfaCommand(this);
+        getCommand("ffa").setExecutor(ffaCmd);
+        getCommand("ffa").setTabCompleter(ffaCmd);
+        getCommand("tpffa").setExecutor(ffaCmd);
         BountyCommand bountyCmd = new BountyCommand(this);
         for (String n : new String[]{"bountyadd", "bountystop", "bountylist"}) {
             getCommand(n).setExecutor(bountyCmd);
@@ -183,6 +194,7 @@ public final class EventCorePlugin extends JavaPlugin {
         ritual.restore();
         ritualSchedule.start();
         altar.load();
+        ffa.boot();                                // kits + leftover inventory backups (restores anybody still carrying event items)
         sched.globalLater(eggHunt::recover, 60);   // removes eggs a crash left in the world
         bounty.start();
         getLogger().info("EventCore enabled.");
@@ -227,6 +239,15 @@ public final class EventCorePlugin extends JavaPlugin {
             cfg.config().set("incompatible-events", groups);
             cfg.save("config");
             ev.set("migrations.random-target-v1", true);
+            cfg.save("events");
+        }
+        if (!ev.getBoolean("migrations.ffa-v1", false)) {
+            // FFA and Natural Disaster both draw a per-player virtual border and take over the player's state: never run them together
+            java.util.List<Object> groups = new java.util.ArrayList<>(cfg.config().getList("incompatible-events", java.util.List.of()));
+            groups.add(java.util.List.of("natural_disaster", "ffa"));
+            cfg.config().set("incompatible-events", groups);
+            cfg.save("config");
+            ev.set("migrations.ffa-v1", true);
             cfg.save("events");
         }
         if (ev.getBoolean("migrations.shulker-colors-v1", false)) return;

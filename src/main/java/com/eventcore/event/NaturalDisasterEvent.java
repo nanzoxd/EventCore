@@ -158,6 +158,7 @@ public final class NaturalDisasterEvent extends GameEvent {
     /** Null when the event can start, otherwise a key under messages.yml. */
     public String preflight() {
         if (Bukkit.getWorld(settings().getString("center.world", "")) == null) return "disaster.not-configured";
+        if (pl.ffa != null && pl.ffa.running()) return "ffa.conflict";      // both events own the player's virtual border
         return null;
     }
 
@@ -285,6 +286,7 @@ public final class NaturalDisasterEvent extends GameEvent {
         result = null; winners = List.of(); lastShrink = -1; lastStrike = -1;
         run = ae;
         ConfigurationSection s = settings();
+        refreshPush();
         World w = Bukkit.getWorld(s.getString("center.world", ""));
         if (w == null) { pl.getLogger().warning("Natural Disaster: set the centre first (/disaster setcenter)."); abort("disaster.not-configured"); return; }
         world = w;
@@ -437,6 +439,7 @@ public final class NaturalDisasterEvent extends GameEvent {
     public void onSecond(ActiveEvent ae, int left) {
         if (run != ae) return;
         ConfigurationSection s = settings();
+        refreshPush();
         double t = elapsed(ae);
         checkWin(ae);                       // no-op until the join window is over
 
@@ -503,11 +506,20 @@ public final class NaturalDisasterEvent extends GameEvent {
      * Pushes a player away from the border: on every axis where they are closer than push.distance to the wall
      * (or already past it) they get a velocity pointing back toward the centre. Runs on the player's own thread.
      */
-    private void pushFromBorder(Player p, Location at, double radius) {
+    // border push settings, read once per second instead of on every PlayerMoveEvent (edits still apply within a second)
+    private volatile boolean pushOn = true;
+    private volatile double pushDist = 2.5, pushStr = 0.45;
+
+    private void refreshPush() {
         ConfigurationSection ps = settings().getConfigurationSection("border.push");
-        if (ps != null && !ps.getBoolean("enabled", true)) return;
-        double dist = ps == null ? 2.5 : Math.max(0.5, ps.getDouble("distance", 2.5));
-        double str = ps == null ? 0.45 : Math.max(0.05, Math.min(2.0, ps.getDouble("strength", 0.45)));
+        pushOn = ps == null || ps.getBoolean("enabled", true);
+        pushDist = ps == null ? 2.5 : Math.max(0.5, ps.getDouble("distance", 2.5));
+        pushStr = ps == null ? 0.45 : Math.max(0.05, Math.min(2.0, ps.getDouble("strength", 0.45)));
+    }
+
+    private void pushFromBorder(Player p, Location at, double radius) {
+        if (!pushOn) return;
+        double dist = pushDist, str = pushStr;
         double dx = at.getX() - cx, dz = at.getZ() - cz;
         double innerX = radius - Math.abs(dx), innerZ = radius - Math.abs(dz);
         if (innerX >= dist && innerZ >= dist) return;

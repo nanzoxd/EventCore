@@ -106,11 +106,11 @@ public final class RitualGui implements Listener {
                     else pl.ritual.stop(p);
                 }
                 case "creation" -> {
-                    if (pl.ritual.active()) p.sendMessage(pl.msg("ritual.wait-active"));
+                    if (!pl.ritual.canStart()) p.sendMessage(pl.msg("ritual.limit-reached", "max", pl.ritual.maxConcurrent()));
                     else pl.sched.entity(p, () -> openSelect(p));
                 }
                 case "submit" -> {
-                    if (pl.ritual.active()) pl.ritual.finishNow(); else p.sendMessage(pl.msg("ritual.no-active"));
+                    if (pl.ritual.active()) pl.ritual.finishNow(p); else p.sendMessage(pl.msg("ritual.no-active"));
                 }
                 case "time" -> {
                     int d = e.getClick().isLeftClick() ? 1 : e.getClick().isRightClick() ? -1 : 0;
@@ -143,7 +143,7 @@ public final class RitualGui implements Listener {
                         p.closeInventory();
                         if (!pl.ritual.start(p, it)) {
                             Util.give(p, it);
-                            p.sendMessage(pl.msg("ritual.wait-active"));
+                            p.sendMessage(pl.msg("ritual.limit-reached", "max", pl.ritual.maxConcurrent()));
                         }
                     });
                 }

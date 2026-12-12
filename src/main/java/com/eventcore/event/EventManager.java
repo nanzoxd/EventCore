@@ -248,15 +248,17 @@ public final class EventManager implements Listener {
             boolean bar = ae.ev.forceBar() || (bb != null && bb.getBoolean("enabled", true) && wantsBar(ae.ev));
             if (bar && ae.bar == null) ae.bar = createBar(ae, bb);
             else if (!bar && ae.bar != null) { pl.bars.hide(ae.bar); ae.bar = null; }
+            Component text = null;                         // rendered at most once per second per event
             if (ae.bar != null) {
                 if (left % 5 == 0) pl.bars.showAll(ae.bar);   // re-sync: anyone who missed the bar gets it
                 if (!ae.ev.ownsBarTitle()) {   // events that own their bar (airdrop) update title AND progress themselves
-                    ae.bar.name(barText(ae));
+                    text = barText(ae);
+                    ae.bar.name(text);
                     ae.bar.progress(bb == null || bb.getBoolean("countdown", true) ? com.eventcore.util.BossBars.clamp(left / (double) Math.max(1, ae.totalSec)) : 1f);
                 }
             }
             if (wantsAction(ae.ev)) {
-                Component c = barText(ae);
+                Component c = text != null ? text : barText(ae);
                 for (Player p : Bukkit.getOnlinePlayers()) p.sendActionBar(c);
             }
             try { ae.ev.onSecond(ae, left); } catch (Exception ex) { pl.getLogger().warning("onSecond " + ae.ev.id() + ": " + ex); }
@@ -286,7 +288,7 @@ public final class EventManager implements Listener {
                 for (GameEvent e : registry.values())
                     if (!tried.contains(e.id()) && !active.containsKey(e.id()) && e.sec().getBoolean("enabled", true) && e.sec().getBoolean("random-pool", true)) pool.add(e.id());   // random-pool: false = only started by hand (quest needs its rewards set first)
                 if (pool.isEmpty()) break;
-                id = pool.get(new Random().nextInt(pool.size()));
+                id = pool.get(java.util.concurrent.ThreadLocalRandom.current().nextInt(pool.size()));
             }
             tried.add(id);
             if (start(id, m, false) == null) started.add(id);

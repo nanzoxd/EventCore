@@ -530,6 +530,7 @@ public final class EggHuntEvent extends GameEvent {
     // =====================================================================================================
     private void actionBar(Player p) {
         if (pl.disaster != null && pl.disaster.isMember(p.getUniqueId())) return;
+        if (pl.ffa != null && pl.ffa.isMember(p.getUniqueId())) return;
         String tpl = pl.fx.msg(pl.cfg.messages(), "egg-hunt.actionbar").tpl();
         if (tpl.isBlank()) return;
         p.sendActionBar(pl.text.render(tpl, Text.ph("eggs", eggsOf(p.getUniqueId()), "total", placedTotal.get())));
@@ -591,6 +592,7 @@ public final class EggHuntEvent extends GameEvent {
         World w = world;
         if (w == null || p.getGameMode() == GameMode.SPECTATOR) return;
         if (pl.disaster != null && pl.disaster.isMember(p.getUniqueId())) return;      // disaster players stay out of the hunt
+        if (pl.ffa != null && pl.ffa.isMember(p.getUniqueId())) return;
         ConfigurationSection s = settings();
         long now = System.currentTimeMillis();
         Long prev = lastClick.put(p.getUniqueId(), now);

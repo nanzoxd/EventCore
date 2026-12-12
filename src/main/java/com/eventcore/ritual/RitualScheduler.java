@@ -124,7 +124,7 @@ public final class RitualScheduler {
 
     // ---------- tick ----------
     private void tick() {
-        if (pl.ritual.active()) return;           // wait until the running ritual is over
+        if (!pl.ritual.canStart()) return;        // at the max-concurrent limit: wait until one of the running rituals is over
         long now = System.currentTimeMillis();
         Entry due = null;
         synchronized (lock) {

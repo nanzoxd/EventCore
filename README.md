@@ -66,6 +66,10 @@ message is flattened to `style.text-color` (`style.flatten-colors: false` turns 
   (gold, peach); add more palettes under `particles.palettes`. The bossbar shows "item Ritual | time [x, y, z]" and drains like the script.
   Finishing shows "<item> ritual completed" as the title. Adventure bossbars have no id.
 * Reloading while a ritual runs keeps it running and warns admins, like the original script.
+* Several rituals can run at the same time, up to `max-concurrent` in rituals.yml (default 5, 0 = unlimited). Each has its own item, timer,
+  bossbar, particles and save file (`data/rituals/<id>.yml`; the old single `data/ritual.yml` is migrated on the first start). In the Ritual Creator
+  menu the cancel and submit buttons act on the ritual nearest to you. `/ritual running` lists them with a number, `/ritual stop <no|all>` and
+  `/ritual finish <no|all>` pick one (or all) explicitly.
 * `/eventcore gui` lists every key of every file with a widget for its type, so every setting is editable in-game.
 
 ## Updating
@@ -160,7 +164,7 @@ Every tooltip shows controls as mouse icons: a lit half of `▆ ▆` is the pres
 ## Ritual scheduling and IST
 All EventCore times use `timezone` in config.yml, now `Asia/Kolkata` (IST). On first start the plugin switches an existing config to IST once, so event schedules in events.yml are read as IST from then on.
 `/ritual schedule` opens the scheduler: date, hour and minute (IST), the ritual item in the middle slot, ritual length, and a button that sets the location to where you stand.
-`/ritual list` and `/ritual cancel <id>` (returns the item). A schedule waits if another ritual is running at its time. Saved in `data/ritual-schedule.yml`, so it survives restarts. `/ritual` alone opens the Ritual Creator.
+`/ritual list` and `/ritual cancel <id>` (returns the item). A schedule waits while the `max-concurrent` limit of running rituals is reached. Saved in `data/ritual-schedule.yml`, so it survives restarts. `/ritual` alone opens the Ritual Creator.
 
 ## Egg Hunt and Natural Disaster
 

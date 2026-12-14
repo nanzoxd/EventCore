@@ -27,8 +27,8 @@ import java.util.function.Consumer;
 
 /**
  * Admin menu (/eventcore gui), peach + gold theme from config.yml theme.*:
- *   one menu: every mini event, a black glass separator row (empty slots below it are gray glass), then Airdrop | Loot tables | Altar recipes | Quests | Ritual creator
- *   | Player hunt | Bounty, and Event display | Close | Reload
+ *   main menu: mini events in four category rows (Combat, World, Fun, Utility), Config in slot 9, Event display | Close | Reload below;
+ *   Config menu: Airdrop | Loot tables | Altar recipes | Ritual creator | Player hunt | Bounty | Quests
  * Every control line in a tooltip uses the mouse icons (see util/Mouse).
  * Events: left = on/off, right = start/stop, shift = duration +-5m.
  * Airdrop: every number is a stepper (left +, right -, shift x5). Everything else lives in the yml files.
@@ -132,42 +132,76 @@ public final class AdminGui implements Listener {
     }
 
     void back(Page pg, int slot) {
-        set(pg, slot, icon(Material.ARROW, "Back", Mouse.left(pl, "go back")), (p, c) -> openMain(p));
+        set(pg, slot, icon(Material.ARROW, "Back", Mouse.left(pl, "go back")), (p, c) -> openConfig(p));
     }
 
     // ---------- pages ----------
+    // Main menu layout: four category rows, each with the category icon in the middle slot and four events around it
+    // (columns 2,3 | header | 5,6), so every row has the same spacing and is mirrored left to right.
+    private static final String[] CAT_NAME = {"Combat", "World", "Fun", "Utility"};
+    private static final Material[] CAT_ICON = {Material.DIAMOND_SWORD, Material.GRASS_BLOCK, Material.FIREWORK_ROCKET, Material.COMPARATOR};
+    private static final String[][] CAT_EVENTS = {
+            {"ffa", "vulnerable", "shieldless", "random_target"},
+            {"natural_disaster", "miners_haven", "golden_trees", "healthy_feeder"},
+            {"egg_hunt", "colour_item", "chat_question", "anonymous"},
+            {"glow", "elo_buff", "locator_bar", "airdrop"}};
+    private static final int[] CAT_COLS = {2, 3, 5, 6};
+
     /**
-     * ONE menu: every mini event on top (9 per row), a glass separator row, then the main settings and the controls.
-     * No border glass; the menu is only as tall as the events need. The quest event is started from the Quests tile.
+     * Main menu (6 rows, black glass border): the mini events grouped by category, the Config button in slot 9 (top-right)
+     * and Event display | Close | Reload on the last row. The settings menus moved to the Config menu (openConfig).
+     * The quest event is started from the Quests tile. An event that is not listed in CAT_EVENTS still gets a tile in the first free slot.
      */
     public void openMain(Player p) {
-        List<GameEvent> list = new ArrayList<>();
-        for (GameEvent ev : pl.events.registry().values()) if (!ev.id().equals("quest")) list.add(ev);
-        int evRows = Math.max(1, Math.min(3, (list.size() + 8) / 9));
-        int rows = evRows + 3;                                  // events + separator + settings + controls
-        int sep = evRows * 9, set = sep + 9, ctl = set + 9;
-        open(p, "EventCore", rows, false, pg -> {
+        Map<String, GameEvent> byId = new LinkedHashMap<>();
+        for (GameEvent ev : pl.events.registry().values()) if (!ev.id().equals("quest")) byId.put(ev.id(), ev);
+        open(p, "EventCore", 6, pg -> {
+            Set<Integer> used = new HashSet<>();
+            Set<String> placed = new HashSet<>();
+            for (int r = 0; r < CAT_NAME.length; r++) {
+                int row = (r + 1) * 9, count = 0, running = 0;
+                for (int i = 0; i < CAT_EVENTS[r].length; i++) {
+                    GameEvent ev = byId.get(CAT_EVENTS[r][i]);
+                    if (ev == null) continue;
+                    placeEvent(pg, row + CAT_COLS[i], ev);
+                    used.add(row + CAT_COLS[i]);
+                    placed.add(ev.id());
+                    count++;
+                    if (pl.events.isActive(ev.id())) running++;
+                }
+                set(pg, row + 4, icon(CAT_ICON[r], CAT_NAME[r], "Events: <color:%white%>" + count, "Running: <color:%white%>" + running), null);
+                used.add(row + 4);
+            }
+            for (GameEvent ev : byId.values()) {                // safety net: never hide an event
+                if (placed.contains(ev.id())) continue;
+                for (int sl = 10; sl < 44; sl++) {
+                    if (sl % 9 == 0 || sl % 9 == 8 || used.contains(sl)) continue;
+                    placeEvent(pg, sl, ev);
+                    used.add(sl);
+                    break;
+                }
+            }
+            set(pg, 8, icon(Material.COMMAND_BLOCK, "Config", "Airdrop, loot tables, altar recipes.", "Ritual creator, hunt, bounty, quests.", "", Mouse.left(pl, "open")), (pl2, c) -> openConfig(pl2));
+            placeDisplay(pg, 47);
+            set(pg, 49, icon(Material.BARRIER, "Close", "", Mouse.left(pl, "close")), (pl2, c) -> pl2.closeInventory());
+            set(pg, 51, icon(Material.LIME_DYE, "Reload config", "Re-reads every config file after manual edits.", "", Mouse.left(pl, "reload")), (pl2, c) -> { pl.reloadAll(pl2); pl2.closeInventory(); });
+        });
+    }
+
+    /** Config menu (slot 9 of the main menu): crates and crafting on the left, the ritual in the middle, hunting and quests on the right. */
+    public void openConfig(Player p) {
+        open(p, "Config", 3, pg -> {
             String go = Mouse.left(pl, "open");
-            for (int i = 0; i < Math.min(list.size(), 27); i++) placeEvent(pg, i, list.get(i));
-            // the only glass: separates the events from the settings
-            ItemStack bar = icon(Material.BLACK_STAINED_GLASS_PANE, " ");
-            for (int i = sep; i < sep + 9; i++) pg.inv.setItem(i, bar);
-            // main settings
-            set(pg, set + 1, icon(Material.SHULKER_BOX, "Airdrop", "Fall time, spawn area, crate health.", "", go), (pl2, c) -> openAirdrop(pl2));
-            set(pg, set + 2, icon(Material.CHEST, "Loot tables", "Edit what the crates drop.", "", go), (pl2, c) -> pl.lootGui.openTiers(pl2));
-            set(pg, set + 3, icon(Material.ENCHANTING_TABLE, "Altar recipes", "Create and edit altar recipes.", "", go), (pl2, c) -> pl.altarGui.openList(pl2, 0));
-            set(pg, set + 4, icon(Material.WRITABLE_BOOK, "Quests", "Quest event menu.", "Event: <color:%white%>" + (pl.quest.running ? (pl.quest.paused ? "Paused" : "Running " + pl.quest.timeLeft()) : "Off"), "", Mouse.left(pl, "open quests"), Mouse.right(pl, "quest admin")),
+            set(pg, 10, icon(Material.SHULKER_BOX, "Airdrop", "Fall time, spawn area, crate health.", "", go), (pl2, c) -> openAirdrop(pl2));
+            set(pg, 11, icon(Material.CHEST, "Loot tables", "Edit what the crates drop.", "", go), (pl2, c) -> pl.lootGui.openTiers(pl2));
+            set(pg, 12, icon(Material.ENCHANTING_TABLE, "Altar recipes", "Create and edit altar recipes.", "", go), (pl2, c) -> pl.altarGui.openList(pl2, 0));
+            set(pg, 13, icon(Material.ENDER_EYE, "Ritual creator", "Open the ritual menu.", "", go), (pl2, c) -> pl.ritualGui.openMain(pl2));
+            set(pg, 14, icon(Material.COMPASS, "Player hunt", "Live coordinates in the bossbar.", "Hunted players: <color:%white%>" + pl.hunt.count(), "", go), (pl2, c) -> pl.huntGui.openHunt(pl2));
+            set(pg, 15, icon(Material.GOLDEN_SWORD, "Bounty", "Reward, timer, survive or get killed.", "Active bounties: <color:%white%>" + pl.bounty.count(), "", go), (pl2, c) -> pl.huntGui.openBounty(pl2));
+            set(pg, 16, icon(Material.WRITABLE_BOOK, "Quests", "Quest event menu.", "Event: <color:%white%>" + (pl.quest.running ? (pl.quest.paused ? "Paused" : "Running " + pl.quest.timeLeft()) : "Off"), "", Mouse.left(pl, "open quests"), Mouse.right(pl, "quest admin")),
                     (pl2, c) -> { if (c.isRightClick()) pl.questAdmin.open(pl2); else pl.questGui.open(pl2); });
-            set(pg, set + 5, icon(Material.ENDER_EYE, "Ritual creator", "Open the ritual menu.", "", go), (pl2, c) -> pl.ritualGui.openMain(pl2));
-            set(pg, set + 6, icon(Material.COMPASS, "Player hunt", "Live coordinates in the bossbar.", "Hunted players: <color:%white%>" + pl.hunt.count(), "", go), (pl2, c) -> pl.huntGui.openHunt(pl2));
-            set(pg, set + 7, icon(Material.GOLDEN_SWORD, "Bounty", "Reward, timer, survive or get killed.", "Active bounties: <color:%white%>" + pl.bounty.count(), "", go), (pl2, c) -> pl.huntGui.openBounty(pl2));
-            // controls
-            placeDisplay(pg, ctl + 2);
-            set(pg, ctl + 4, icon(Material.BARRIER, "Close", "", Mouse.left(pl, "close")), (pl2, c) -> pl2.closeInventory());
-            set(pg, ctl + 6, icon(Material.LIME_DYE, "Reload config", "Re-reads every config file after manual edits.", "", Mouse.left(pl, "reload")), (pl2, c) -> { pl.reloadAll(pl2); pl2.closeInventory(); });
-            // empty slots below the separator (settings and last row) are gray glass; the event rows on top stay glass-free
-            ItemStack gray = icon(Material.GRAY_STAINED_GLASS_PANE, " ");
-            for (int i = sep; i < pg.inv.getSize(); i++) if (pg.inv.getItem(i) == null) pg.inv.setItem(i, gray);
+            set(pg, 18, icon(Material.ARROW, "Back", Mouse.left(pl, "go back")), (pl2, c) -> openMain(pl2));
+            set(pg, 22, icon(Material.BARRIER, "Close", "", Mouse.left(pl, "close")), (pl2, c) -> pl2.closeInventory());
         });
     }
 

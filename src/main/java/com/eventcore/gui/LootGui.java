@@ -260,7 +260,7 @@ public final class LootGui implements Listener {
             e.setCancelled(true);
             if (e.getClickedInventory() != e.getView().getTopInventory() || !p.hasPermission("eventcore.gui")) return;
             int slot = e.getSlot();
-            if (slot == 22) pl.adminGui.openMain(p);
+            if (slot == 22) pl.adminGui.openConfig(p);
             else if (slot >= 10 && slot - 10 < h.ids.size()) openEntries(p, h.ids.get(slot - 10), 0);
             return;
         }

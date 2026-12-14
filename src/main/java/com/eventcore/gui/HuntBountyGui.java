@@ -49,61 +49,69 @@ public final class HuntBountyGui {
         });
     }
 
+    /** Targets sit in rows 1-2 (7 per row), each row centred, so the page stays balanced with any number of targets. */
+    private int headSlot(int index, int total) {
+        int row = index / 7, inRow = Math.min(7, total - row * 7);
+        return (row + 1) * 9 + 1 + (7 - inRow) / 2 + index % 7;
+    }
+
     // ---------- Player hunt ----------
     public void openHunt(Player p) {
-        a().open(p, "Player hunt", 4, pg -> {
-            int slot = 10;
-            for (HuntManager.View v : pl.hunt.views()) {
-                if (slot == 17) slot = 19;
-                if (slot > 25) break;
+        a().open(p, "Player hunt", 6, pg -> {
+            List<HuntManager.View> views = pl.hunt.views();
+            int shown = Math.min(views.size(), 14);
+            for (int i = 0; i < shown; i++) {
+                HuntManager.View v = views.get(i);
                 String where = v.online() ? v.world() + " [" + v.x() + ", " + v.y() + ", " + v.z() + "]" : "offline";
-                a().set(pg, slot++, head(v.id(), v.name(), "Position: <color:%white%>" + where, "", Mouse.right(pl, "stop hunting")), (pl2, c) -> {
+                a().set(pg, headSlot(i, shown), head(v.id(), v.name(), "Position: <color:%white%>" + where, "", Mouse.right(pl, "stop hunting")), (pl2, c) -> {
                     if (c.isRightClick()) { pl.hunt.stop(v.id()); pg.fill.run(); }
                 });
             }
-            a().set(pg, 28, a().icon(Material.COMPASS, "Hunt players", "Pick one or more online players", "", Mouse.left(pl, "choose")),
+            // row 3: actions (30 | 32), row 4: settings (39 | 41), Back in the bottom-left corner
+            a().set(pg, 30, a().icon(Material.COMPASS, "Hunt players", "Pick one or more online players", "", Mouse.left(pl, "choose")),
                     (pl2, c) -> picker(pl2, "Hunt players", true, list -> {
                         List<String> added = pl.hunt.start(list);
                         pl2.sendMessage(pl.msg(added.isEmpty() ? "hunt.nothing-added" : "hunt.started", "players", String.join(", ", added), "max", pl.hunt.max()));
                         openHunt(pl2);
                     }, () -> openHunt(pl2)));
-            a().set(pg, 29, a().icon(Material.BARRIER, "Stop all", "End every hunt", "", Mouse.left(pl, "stop all")), (pl2, c) -> {
+            a().set(pg, 32, a().icon(Material.BARRIER, "Stop all", "End every hunt", "", Mouse.left(pl, "stop all")), (pl2, c) -> {
                 pl2.sendMessage(pl.msg("hunt.stopped-all", "count", pl.hunt.stopAll()));
                 pg.fill.run();
             });
-            stepper(pg, 31, Material.CLOCK, "Chat update (seconds)", "playerhunt.broadcast-seconds", 5, 5, 3600, null);
-            toggle(pg, 32, Material.TOTEM_OF_UNDYING, "Stop when target dies", "playerhunt.stop-on-death", false);
-            a().back(pg, 34);
+            stepper(pg, 39, Material.CLOCK, "Chat update (seconds)", "playerhunt.broadcast-seconds", 5, 5, 3600, null);
+            toggle(pg, 41, Material.TOTEM_OF_UNDYING, "Stop when target dies", "playerhunt.stop-on-death", false);
+            a().back(pg, 45);
         });
     }
 
     // ---------- Bounty ----------
     public void openBounty(Player p) {
-        a().open(p, "Bounty", 4, pg -> {
-            int slot = 10;
-            for (BountyManager.View v : pl.bounty.views()) {
-                if (slot == 17) slot = 19;
-                if (slot > 25) break;
+        a().open(p, "Bounty", 6, pg -> {
+            List<BountyManager.View> views = pl.bounty.views();
+            int shown = Math.min(views.size(), 14);
+            for (int i = 0; i < shown; i++) {
+                BountyManager.View v = views.get(i);
                 String st = v.state() == BountyManager.State.ACTIVE ? "<color:%good%>Hunted" : "<color:%bad%>Offline (" + Util.mmss(v.grace()) + " to return)";
-                a().set(pg, slot++, head(v.target(), v.targetName(), "Reward: <color:%white%>" + net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(v.rewardName()),
+                a().set(pg, headSlot(i, shown), head(v.target(), v.targetName(), "Reward: <color:%white%>" + net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(v.rewardName()),
                         "Time left: <color:%white%>" + Util.mmss(v.remaining()), "State: " + st, "Set by: <color:%white%>" + v.creator(), "",
                         Mouse.right(pl, "cancel, reward goes back")), (pl2, c) -> {
                     if (c.isRightClick()) { pl.bounty.cancel(v.target()); pg.fill.run(); }
                 });
             }
-            a().set(pg, 28, a().icon(Material.GOLDEN_SWORD, "New bounty", "Pick the target, then set reward and timer", "", Mouse.left(pl, "choose target")),
+            // row 3: actions (30 | 32), row 4: settings (38 39 | 41 42), Back in the bottom-left corner
+            a().set(pg, 30, a().icon(Material.GOLDEN_SWORD, "New bounty", "Pick the target, then set reward and timer", "", Mouse.left(pl, "choose target")),
                     (pl2, c) -> picker(pl2, "Bounty target", false, list -> {
                         if (!list.isEmpty()) pl.bountyGui.open(pl2, list.get(0));
                     }, () -> openBounty(pl2)));
-            a().set(pg, 29, a().icon(Material.BARRIER, "Cancel all", "Ends every bounty, rewards go back", "", Mouse.left(pl, "cancel all")), (pl2, c) -> {
+            a().set(pg, 32, a().icon(Material.BARRIER, "Cancel all", "Ends every bounty, rewards go back", "", Mouse.left(pl, "cancel all")), (pl2, c) -> {
                 pl.bounty.cancelAll();
                 pg.fill.run();
             });
-            stepper(pg, 30, Material.CLOCK, "Default timer (minutes)", "bounty.timer.default-minutes", 5, 1, 240, null);
-            stepper(pg, 31, Material.REPEATER, "Reconnect time (seconds)", "bounty.disconnect.grace-seconds", 30, 5, 3600, null);
-            stepper(pg, 32, Material.HOPPER, "Chat update (seconds)", "bounty.broadcast-seconds", 5, 5, 3600, null);
-            toggle(pg, 33, Material.ENDER_PEARL, "Pause timer while offline", "bounty.disconnect.pause-timer", true);
-            a().back(pg, 34);
+            stepper(pg, 38, Material.CLOCK, "Default timer (minutes)", "bounty.timer.default-minutes", 5, 1, 240, null);
+            stepper(pg, 39, Material.REPEATER, "Reconnect time (seconds)", "bounty.disconnect.grace-seconds", 30, 5, 3600, null);
+            stepper(pg, 41, Material.HOPPER, "Chat update (seconds)", "bounty.broadcast-seconds", 5, 5, 3600, null);
+            toggle(pg, 42, Material.ENDER_PEARL, "Pause timer while offline", "bounty.disconnect.pause-timer", true);
+            a().back(pg, 45);
         });
     }
 

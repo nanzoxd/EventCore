@@ -65,14 +65,6 @@ gui:
 ritual:
   no-active: "<#EE2424>there are no active rituals</#EE2424>"
   wait-active: "<#EE2424>please wait for the current active ritual to end</#EE2424>"
-  limit-reached: "<#EE2424>{max} rituals are already running, wait for one to end or cancel one first</#EE2424>"
-  stopped-one: "<#EE2424>the {item} ritual was stopped</#EE2424>"
-  running-header: "<g>running rituals ({count}/{max}):</g>"
-  running-line: "<#FFFFFF>#{no}</#FFFFFF> <#AAAAAA>{item} | {world} [{x}, {y}, {z}] | {time} left | by {player}</#AAAAAA>"
-  running-usage: "<#A5B8FF>Usage: /ritual running | stop <no|all> | finish <no|all></#A5B8FF>"
-  running-not-found: "<#EE2424>no running ritual with number {input}.</#EE2424>"
-  stopped-count: "<#00FF55>{count} ritual(s) stopped.</#00FF55>"
-  finished-count: "<#00FF55>{count} ritual(s) completed.</#00FF55>"
   broadcast: "<#AAAAAA>a</#AAAAAA> <g>ritual</g> <#AAAAAA>was initiated by</#AAAAAA> <#00FF55>{player}</#00FF55><#AAAAAA>. location: {world} [{x}, {y}, {z}]</#AAAAAA>"
   start-title: {title: "<g>{item} ritual started</g>", subtitle: "<g>defend the piece while it charges!</g>"}
   announce-title: {title: "<g>{item} ritual started</g>", subtitle: "<g>{world} | {x}, {y}, {z}</g>"}
@@ -140,7 +132,7 @@ bounty:
     target-start: {title: "<g>bounty on you</g>", subtitle: "<g>survive {minutes} minutes</g>"}
     new-target: {title: "<g>bounty on you</g>", subtitle: "<g>the bounty moved to you: {reward}</g>"}
 ritual-schedule:
-  usage: "<#A5B8FF>Usage: /ritual schedule | list | cancel [id] | running | stop <no|all> | finish <no|all></#A5B8FF>"
+  usage: "<#A5B8FF>Usage: /ritual schedule | list | cancel [id]</#A5B8FF>"
   need-item: "<#EE2424>place the ritual item in the middle slot.</#EE2424>"
   need-location: "<#EE2424>set the location first.</#EE2424>"
   in-the-past: "<#EE2424>that time has already passed in {zone}.</#EE2424>"
@@ -273,7 +265,7 @@ ffa:
   invite-not-running: "<#EE2424>no ffa is running right now.</#EE2424>"
   invite-already-in: "<#AAAAAA>you are already in the ffa.</#AAAAAA>"
   invite-used: "<#EE2424>you already took part in this ffa, you cannot enter again.</#EE2424>"
-  invite-not-eligible: "<#EE2424>you cannot join the ffa right now.</#EE2424>"
+  invite-not-eligible: "<#EE2424>you cannot join the ffa right now. creative and spectator players cannot join, switch to survival first.</#EE2424>"
   invite-declined: "<#AAAAAA>you stay out of the ffa. use /tpffa if you change your mind.</#AAAAAA>"
   invite-closed: "<#EE2424>joining is closed, the ffa menu was only open for the first minutes of the event.</#EE2424>"
   late-entry: "<#EE2424>you were too late, joining is only possible in the first {minutes} minutes. you were sent back and nothing was taken.</#EE2424>"

@@ -283,7 +283,6 @@ public final class FfaEvent extends GameEvent {
         String err = preflight();
         if (err != null) { abort(err); return; }
         ConfigurationSection s = settings();
-        refreshPush();
         world = Bukkit.getWorld(s.getString("center.world", ""));
         cx = s.getDouble("center.x", 0); cz = s.getDouble("center.z", 0);
         initialR = Math.max(5, s.getDouble("border.initial-radius", 40));
@@ -457,7 +456,7 @@ public final class FfaEvent extends GameEvent {
         final float yaw = rnd.nextFloat() * 360f;
         w.getChunkAtAsync(fx >> 4, fz >> 4, true).thenAccept(ch -> pl.sched.region(new Location(w, fx, 64, fz), () -> {
             double y = w.getHighestBlockYAt(fx, fz, HeightMap.MOTION_BLOCKING_NO_LEAVES) + 1;
-            tp(p, new Location(w, fx + 0.5, y, fz + 0.5, yaw, 0f), null);
+            tp(p, new Location(w, fx + 0.5, y, fz + 0.5, yaw, 0f), () -> showBorder(p));   // the border is sent after arrival: a world change drops it
         })).exceptionally(t -> {
             pl.getLogger().warning("FFA: could not place " + p.getName() + ": " + t);
             return null;
@@ -517,10 +516,7 @@ public final class FfaEvent extends GameEvent {
         Location o = tp ? b.origin() : null;
         Backup tpOnly = null;
         if (o == null) store.delete(id);
-        else {
-            tpOnly = b.withoutInventory();                              // inventory is back: the file now only remembers where to teleport
-            if (!store.save(tpOnly)) { store.delete(id); tpOnly = null; }   // disk problem: never keep the full backup, it would roll the inventory back later
-        }
+        else { tpOnly = b.withoutInventory(); store.save(tpOnly); }    // inventory is back: the file now only remembers where to teleport
         if (afterInventory != null) afterInventory.run();
         if (o == null) return;
         final Backup keep = tpOnly;
@@ -575,7 +571,6 @@ public final class FfaEvent extends GameEvent {
     public void onSecond(ActiveEvent ae, int left) {
         if (run != ae) return;
         ConfigurationSection s = settings();
-        refreshPush();
         double t = elapsed(ae);
 
         for (int i = 0; i < windows.size(); i++) {
@@ -627,20 +622,11 @@ public final class FfaEvent extends GameEvent {
         }
     }
 
-    // border push settings, read once per second instead of on every PlayerMoveEvent (edits still apply within a second)
-    private volatile boolean pushOn = true;
-    private volatile double pushDist = 2.0, pushStr = 0.18;
-
-    private void refreshPush() {
-        ConfigurationSection ps = settings().getConfigurationSection("border.push");
-        pushOn = ps == null || ps.getBoolean("enabled", true);
-        pushDist = ps == null ? 2.0 : Math.max(0.5, ps.getDouble("distance", 2.0));
-        pushStr = ps == null ? 0.18 : Math.max(0.05, Math.min(2.0, ps.getDouble("strength", 0.18)));
-    }
-
     private void pushFromBorder(Player p, Location at, double radius) {
-        if (!pushOn) return;
-        double dist = pushDist, str = pushStr;
+        ConfigurationSection ps = settings().getConfigurationSection("border.push");
+        if (ps != null && !ps.getBoolean("enabled", true)) return;
+        double dist = ps == null ? 2.0 : Math.max(0.5, ps.getDouble("distance", 2.0));
+        double str = ps == null ? 0.18 : Math.max(0.05, Math.min(2.0, ps.getDouble("strength", 0.18)));
         double dx = at.getX() - cx, dz = at.getZ() - cz;
         double innerX = radius - Math.abs(dx), innerZ = radius - Math.abs(dz);
         if (innerX >= dist && innerZ >= dist) return;
@@ -880,10 +866,7 @@ public final class FfaEvent extends GameEvent {
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
-    public void markQuit(PlayerQuitEvent e) {
-        UUID id = e.getPlayer().getUniqueId();
-        if (store.has(id) || players.containsKey(id)) quitting.add(id);     // removed again on join
-    }
+    public void markQuit(PlayerQuitEvent e) { quitting.add(e.getPlayer().getUniqueId()); }
 
     @EventHandler(priority = EventPriority.NORMAL)
     public void onQuit(PlayerQuitEvent e) {

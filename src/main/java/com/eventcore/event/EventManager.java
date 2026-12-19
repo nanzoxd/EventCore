@@ -107,26 +107,34 @@ public final class EventManager implements Listener {
         return m;
     }
 
+    /** Why a normal (non-force) start of this event would fail right now (a key under errors.*), or null when it can start. */
+    public String blocker(String id) {
+        GameEvent ev = registry.get(id);
+        if (ev == null) return "unknown-event";
+        if (active.containsKey(id)) return "already-running";
+        ConfigurationSection s = ev.sec();
+        if (!s.getBoolean("enabled", true)) return "disabled";
+        Long cd = cooldowns.get(id);
+        if (cd != null && cd > System.currentTimeMillis()) return "cooldown";
+        int max = pl.cfg.config().getInt("max-concurrent-events", 2);
+        if (max > 0 && active.size() >= max) return "max-concurrent";
+        for (Object o : pl.cfg.config().getList("incompatible-events", List.of())) {
+            if (!(o instanceof List<?> group)) continue;
+            Set<String> ids = new HashSet<>();
+            for (Object g : group) { String f = find(String.valueOf(g)); if (f != null) ids.add(f); }
+            if (!ids.contains(id)) continue;
+            for (String other : ids) if (!other.equals(id) && active.containsKey(other)) return "incompatible";
+        }
+        return null;
+    }
+
     /** Returns null on success, otherwise a key under errors.* in messages.yml. */
     public String start(String id, Integer minutesOverride, boolean force) {
         GameEvent ev = registry.get(id);
         if (ev == null) return "unknown-event";
         ConfigurationSection s = ev.sec();
         if (active.containsKey(id)) return "already-running";
-        if (!force) {
-            if (!s.getBoolean("enabled", true)) return "disabled";
-            Long cd = cooldowns.get(id);
-            if (cd != null && cd > System.currentTimeMillis()) return "cooldown";
-            int max = pl.cfg.config().getInt("max-concurrent-events", 2);
-            if (max > 0 && active.size() >= max) return "max-concurrent";
-            for (Object o : pl.cfg.config().getList("incompatible-events", List.of())) {
-                if (!(o instanceof List<?> group)) continue;
-                Set<String> ids = new HashSet<>();
-                for (Object g : group) { String f = find(String.valueOf(g)); if (f != null) ids.add(f); }
-                if (!ids.contains(id)) continue;
-                for (String other : ids) if (!other.equals(id) && active.containsKey(other)) return "incompatible";
-            }
-        }
+        if (!force) { String why = blocker(id); if (why != null) return why; }
         int minutes = minutesOverride != null ? Math.max(1, minutesOverride) : Math.max(1, s.getInt("duration-minutes", 10));
         minutes = Math.max(minutes, ev.minMinutes());
         launch(ev, minutes);

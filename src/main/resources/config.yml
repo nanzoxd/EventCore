@@ -115,3 +115,11 @@ bounty:
 
 # ---- Quest Event rewards ----
 quest-require-rewards: true # /quest start needs at least one reward item in the menu
+
+# PlaceholderAPI: %eventcore_event% (also _name _time _status _count). Small caps are applied automatically.
+placeholders:
+  running: "[{event}][{time}]"         # an event is running: name + time left
+  scheduled: "[{event}][in {time}]"    # nothing running, auto roulette on: "random events" + time until it spins
+  rolling: "[{event}][rolling]"
+  random-name: "random events"
+  idle: ""                              # nothing running and auto roulette off

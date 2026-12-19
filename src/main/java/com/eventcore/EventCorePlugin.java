@@ -52,6 +52,7 @@ public final class EventCorePlugin extends JavaPlugin {
     public LootService loot;
     public EventManager events;
     public EventScheduler scheduler;
+    public EventRoulette roulette;
     public RitualManager ritual;
     public RitualGui ritualGui;
     public RitualScheduler ritualSchedule;
@@ -76,6 +77,7 @@ public final class EventCorePlugin extends JavaPlugin {
     public BountyManager bounty;
     public BountyGui bountyGui;
     public ConfigGui configGui;
+    public com.eventcore.gui.RouletteGui rouletteGui;
     public HuntBountyGui huntGui;
     public SkinHeads skins;
 
@@ -107,6 +109,7 @@ public final class EventCorePlugin extends JavaPlugin {
         adminGui = new AdminGui(this);
         lootGui = new LootGui(this);
         scheduler = new EventScheduler(this);
+        roulette = new EventRoulette(this);
         altar = new AltarManager(this);
         altarGui = new AltarGui(this);
         altarHub = new AltarHubGui(this);
@@ -117,6 +120,7 @@ public final class EventCorePlugin extends JavaPlugin {
         bounty = new BountyManager(this);
         bountyGui = new BountyGui(this);
         configGui = new ConfigGui(this);
+        rouletteGui = new com.eventcore.gui.RouletteGui(this);
         huntGui = new HuntBountyGui(this);
 
         airdrop = new AirdropEvent(this);
@@ -128,6 +132,9 @@ public final class EventCorePlugin extends JavaPlugin {
         events.register(new EloBuffEvent(this));
         events.register(new MinersHavenEvent(this));
         events.register(new HealthyFeederEvent(this));
+        events.register(new StubbyLegsEvent(this));
+        events.register(new SlipperyFloorsEvent(this));
+        events.register(new SpeedRunEvent(this));
         events.register(new LocatorBarEvent(this));
         events.register(new RandomTargetEvent(this));
         events.register(new ChatQuestionEvent(this));
@@ -155,7 +162,7 @@ public final class EventCorePlugin extends JavaPlugin {
         getCommand("quest").setExecutor(questCmd);
         getCommand("quest").setTabCompleter(questCmd);
         if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) {            // optional: %eventcore_quest_*%
-            try { new com.eventcore.quest.QuestPapi(this, quest).register(); getLogger().info("PlaceholderAPI found: %eventcore_quest_*% placeholders registered."); }
+            try { new com.eventcore.quest.QuestPapi(this, quest).register(); getLogger().info("PlaceholderAPI found: %eventcore_event% and %eventcore_quest_*% placeholders registered."); }
             catch (Throwable t) { getLogger().warning("PlaceholderAPI hook failed: " + t); }
         }
 
@@ -191,6 +198,7 @@ public final class EventCorePlugin extends JavaPlugin {
 
         events.startTicker();
         scheduler.start();
+        roulette.start();
         ritual.restore();
         ritualSchedule.start();
         altar.load();
@@ -261,6 +269,7 @@ public final class EventCorePlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         if (scheduler != null) scheduler.stop();
+        if (roulette != null) roulette.stop();
         if (quest != null) quest.beginShutdown();            // the quest event is only paused by a restart, never finished
         if (events != null) events.shutdown();
         if (quest != null) quest.finishShutdown();

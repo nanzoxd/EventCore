@@ -181,6 +181,8 @@ public final class AdminGui implements Listener {
                     break;
                 }
             }
+            set(pg, 7, icon(Material.FIREWORK_ROCKET, "Auto roulette", "Status: " + (pl.roulette.enabled() ? "<color:%good%>On" : "<color:%bad%>Off"),
+                    "Next: <color:%white%>" + (pl.roulette.spinning() ? "Rolling" : com.eventcore.event.EventPlaceholders.fmt(pl.roulette.secondsUntilNext())), "", Mouse.left(pl, "open")), (pl2, c) -> pl.rouletteGui.open(pl2));
             set(pg, 8, icon(Material.COMMAND_BLOCK, "Config", "Airdrop, loot tables, altar recipes.", "Ritual creator, hunt, bounty, quests.", "", Mouse.left(pl, "open")), (pl2, c) -> openConfig(pl2));
             placeDisplay(pg, 47);
             set(pg, 49, icon(Material.BARRIER, "Close", "", Mouse.left(pl, "close")), (pl2, c) -> pl2.closeInventory());
@@ -190,7 +192,7 @@ public final class AdminGui implements Listener {
 
     /** Config menu (slot 9 of the main menu): crates and crafting on the left, the ritual in the middle, hunting and quests on the right. */
     public void openConfig(Player p) {
-        open(p, "Config", 3, pg -> {
+        open(p, "Config", 4, pg -> {
             String go = Mouse.left(pl, "open");
             set(pg, 10, icon(Material.SHULKER_BOX, "Airdrop", "Fall time, spawn area, crate health.", "", go), (pl2, c) -> openAirdrop(pl2));
             set(pg, 11, icon(Material.CHEST, "Loot tables", "Edit what the crates drop.", "", go), (pl2, c) -> pl.lootGui.openTiers(pl2));
@@ -200,12 +202,14 @@ public final class AdminGui implements Listener {
             set(pg, 15, icon(Material.GOLDEN_SWORD, "Bounty", "Reward, timer, survive or get killed.", "Active bounties: <color:%white%>" + pl.bounty.count(), "", go), (pl2, c) -> pl.huntGui.openBounty(pl2));
             set(pg, 16, icon(Material.WRITABLE_BOOK, "Quests", "Quest event menu.", "Event: <color:%white%>" + (pl.quest.running ? (pl.quest.paused ? "Paused" : "Running " + pl.quest.timeLeft()) : "Off"), "", Mouse.left(pl, "open quests"), Mouse.right(pl, "quest admin")),
                     (pl2, c) -> { if (c.isRightClick()) pl.questAdmin.open(pl2); else pl.questGui.open(pl2); });
-            set(pg, 18, icon(Material.ARROW, "Back", Mouse.left(pl, "go back")), (pl2, c) -> openMain(pl2));
-            set(pg, 22, icon(Material.BARRIER, "Close", "", Mouse.left(pl, "close")), (pl2, c) -> pl2.closeInventory());
+            set(pg, 19, icon(Material.FIREWORK_ROCKET, "Auto roulette", "Random event every few hours.", "Interval, pool and weights.", "", go), (pl2, c) -> pl.rouletteGui.open(pl2));
+            set(pg, 20, icon(Material.NAME_TAG, "Placeholders", "Formats of %eventcore_event%.", "", go), (pl2, c) -> pl.configGui.open(pl2, "config", "placeholders", 0));
+            set(pg, 27, icon(Material.ARROW, "Back", Mouse.left(pl, "go back")), (pl2, c) -> openMain(pl2));
+            set(pg, 31, icon(Material.BARRIER, "Close", "", Mouse.left(pl, "close")), (pl2, c) -> pl2.closeInventory());
         });
     }
 
-    private Material eventIcon(String id) {
+    Material eventIcon(String id) {
         return switch (id) {
             case "vulnerable" -> Material.REDSTONE;
             case "shieldless" -> Material.SHIELD;
@@ -215,6 +219,9 @@ public final class AdminGui implements Listener {
             case "elo_buff" -> Material.EXPERIENCE_BOTTLE;
             case "miners_haven" -> Material.DIAMOND_PICKAXE;
             case "healthy_feeder" -> Material.GOLDEN_APPLE;
+            case "stubby_legs" -> Material.LEATHER_BOOTS;
+            case "slippery_floors" -> Material.ICE;
+            case "speed_run" -> Material.SUGAR;
             case "locator_bar" -> Material.COMPASS;
             case "random_target" -> Material.TARGET;
             case "airdrop" -> Material.BEACON;
@@ -244,8 +251,13 @@ public final class AdminGui implements Listener {
                 Mouse.left(pl, on ? "disable" : "enable"),
                 Mouse.right(pl, (ae != null ? "stop" : "start") + " now"),
                 Mouse.shiftLeft(pl, "duration +5 min"),
-                Mouse.shiftRight(pl, "duration -5 min")), (pl2, c) -> {
+                Mouse.shiftRight(pl, "duration -5 min"),
+                Mouse.drop(pl, "edit all settings")), (pl2, c) -> {
             String path = "events." + id + ".";
+            if (c == ClickType.DROP || c == ClickType.CONTROL_DROP) {
+                pl.configGui.open(pl2, "events", ev.sec().isConfigurationSection("settings") ? "events." + id + ".settings" : "events." + id, 0);
+                return;
+            }
             if (c.isShiftClick()) {
                 int nd = Math.max(1, ev.sec().getInt("duration-minutes", 10) + (c.isLeftClick() ? 5 : -5));
                 pl.cfg.set("events", path + "duration-minutes", nd);

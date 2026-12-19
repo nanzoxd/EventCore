@@ -2,6 +2,7 @@ package com.eventcore.command;
 
 import com.eventcore.EventCorePlugin;
 import com.eventcore.event.EventManager.ActiveEvent;
+import com.eventcore.event.EventPlaceholders;
 import com.eventcore.event.GameEvent;
 import com.eventcore.util.Text;
 import org.bukkit.command.Command;
@@ -11,9 +12,9 @@ import org.bukkit.entity.Player;
 
 import java.util.*;
 
-/** /eventcore start|force|rig|stop|list|reload|gui|schedule|airdrop. Permission: eventcore.admin or eventcore.&lt;sub&gt;. */
+/** /eventcore start|force|rig|stop|list|reload|gui|schedule|airdrop|roulette. Permission: eventcore.admin or eventcore.&lt;sub&gt;. */
 public final class EventCoreCommand implements TabExecutor {
-    private static final List<String> SUBS = List.of("start", "force", "rig", "stop", "list", "reload", "gui", "schedule", "airdrop");
+    private static final List<String> SUBS = List.of("start", "force", "rig", "stop", "list", "reload", "gui", "schedule", "airdrop", "roulette");
     private final EventCorePlugin pl;
 
     public EventCoreCommand(EventCorePlugin pl) { this.pl = pl; }
@@ -101,6 +102,14 @@ public final class EventCoreCommand implements TabExecutor {
                     s.sendMessage(pl.msg("command.schedule-line", "event", pl.events.get(p[0]).displayName(), "at", p[1], "in", p[2]));
                 }
             }
+            case "roulette" -> {
+                String what = a.length >= 2 ? a[1].toLowerCase(Locale.ROOT) : "status";
+                if (what.equals("now") || what.equals("spin")) {
+                    if (pl.roulette.spin(true)) s.sendMessage(pl.msg("command.roulette-started"));
+                    else err(s, pl.roulette.spinning() ? "already-running" : "nothing-to-start", "event", "roulette");
+                } else s.sendMessage(pl.msg(pl.roulette.enabled() ? "command.roulette-status" : "command.roulette-off",
+                        "time", pl.roulette.spinning() ? "00:00" : EventPlaceholders.fmt(pl.roulette.secondsUntilNext())));
+            }
             case "airdrop" -> {
                 String what = a.length >= 2 ? a[1].toLowerCase(Locale.ROOT) : "";
                 if (what.equals("cancel")) {
@@ -133,6 +142,7 @@ public final class EventCoreCommand implements TabExecutor {
                 case "force", "stop" -> out.addAll(pl.events.allNames());
                 case "rig" -> { out.addAll(pl.events.allNames()); out.add("clear"); }
                 case "airdrop" -> out.addAll(List.of("spawn", "loot", "cancel"));
+                case "roulette" -> out.addAll(List.of("now", "status"));
                 default -> { }
             }
         } else if (a.length == 3) {

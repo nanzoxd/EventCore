@@ -4,6 +4,26 @@ scheduler:
   enabled: true
   warnings: [300, 60, 10]    # seconds before a scheduled start
   warning-sound: {sound: "block.note_block.pling", volume: 0.8, pitch: 1.2}
+# Automatic random mini event: every interval a roulette spins in everyone's title, slows down and stops on one event of the pool, which then starts.
+# The event picked last time is never picked again straight away. /eventcore roulette now = spin immediately.
+auto-roulette:
+  enabled: true
+  interval-minutes: 120
+  retry-minutes: 5           # nothing could start (event limit reached, nobody online): try again after this
+  min-players: 1
+  no-repeat: true
+  duration-minutes: 0        # 0 = each event's own duration-minutes
+  pool: [shieldless, vulnerable, golden_trees, miners_haven, locator_bar, healthy_feeder, stubby_legs, slippery_floors, speed_run]
+  weights: {}                # event id: weight (default 1). Higher = picked more often. Editable in the roulette menu.
+  spin-frames: 24            # names flashed before it lands (at least 3 per pool event)
+  slow-ticks: 10             # delay between names at the very end (starts at 2 ticks)
+  reveal-ticks: 40           # how long the winner stays on screen before the event starts
+  titles:
+    spin: {title: "<gradient:{gradient_raw}>{event}</gradient>", subtitle: "<#7F7F7F>{prev}  <#555555>|  <#7F7F7F>{next}", fade-in: 0, stay: 12, fade-out: 0}
+    win: {title: "<gradient:{gradient_raw}>{event}</gradient>", subtitle: "<#AAAAAA>{description}", fade-in: 0, stay: 40, fade-out: 5}
+  sounds:
+    tick: {sound: "block.note_block.hat", volume: 0.6, pitch: 1.0}   # pitch rises while the wheel spins
+    win: {sound: "ui.toast.challenge_complete", volume: 0.8, pitch: 1.0}
 events:
   vulnerable:
     enabled: true
@@ -445,6 +465,161 @@ events:
     settings:
       absorption-hearts: 4.0   # vanilla golden apple = 2 hearts
       include-enchanted: false # true = enchanted golden apples are topped up to this amount too
+  stubby_legs:
+    enabled: true
+    display-name: "stubby legs"
+    description: "fall damage is increased"
+    color: "#d8b04a"
+    gradient: ["#C77B30", "#F5D2A8", "#C77B30"]   # title gradient (dark, light, dark)
+    aliases: [stubby, stubbylegs, legs, shortlegs, falldamage]
+    duration-minutes: 30
+    cooldown-minutes: 0
+    bossbar:
+      enabled: true
+      text: "{event} : {time}"
+      color: WHITE
+      style: NOTCHED_6
+      gradient: ["#C77B30", "#F5D2A8", "#C77B30"]
+      countdown: true
+    sounds:
+      start: {sound: "entity.zombie.break_wooden_door", volume: 0.6, pitch: 1.2}
+      end: {sound: "block.amethyst_block.resonate", volume: 0.8, pitch: 1.0}
+    titles:
+      start: {title: "<#A5B8FF>{event}", subtitle: "<#A5B8FF>{description}"}
+      end: {title: "<#A5B8FF>{event} ended", subtitle: ""}
+    messages:
+      join:
+        - "fall damage is multiplied by {multiplier}"
+        - "your safe fall distance is {reduction} blocks shorter"
+        - "water, slime and hay still break your fall"
+      start:
+        text: "<#E3948F>{event} <#FFFFFF>started for <#FFFFFF>{minutes}m<#AAAAAA>: {description}"
+        sound: {sound: "block.note_block.chime", volume: 0.6, pitch: 1.4}
+      end:
+        text: "<#E3948F>{event} <#FFFFFF>has ended."
+        sound: {sound: "block.note_block.bass", volume: 0.6, pitch: 1.0}
+    start-animation:
+      enabled: true
+      duration-ticks: 40
+      interval-ticks: 5
+      layers:
+        ring: {shape: ring, particle: DUST, color: "#C77B30", size: 1.0, count: 36, radius: 2.5, radius-jitter: 0.1, y-jitter: 0.05, height: 1.0, particles-min: 1, particles-max: 1, spin: 10.0}
+    aura:
+      enabled: false
+      interval-ticks: 10
+      layers:
+        helix: {shape: helix, particle: DUST, color: "#C77B30", size: 0.6, count: 16, radius: 0.8, height: 0.1, rise: 2.0, turns: 2.0, spin: 20.0, particles-min: 1, particles-max: 1}
+    schedule:
+      mode: off
+      times: ["19:00"]
+      days: [ALL]
+      interval-minutes: 180
+    settings:
+      fall-damage-multiplier: 2.0   # fall damage x this (before armour)
+      safe-fall-reduction: 1.0      # blocks removed from the safe fall distance (vanilla 3)
+  slippery_floors:
+    enabled: true
+    display-name: "slippery floors"
+    description: "every floor is ice, you keep sliding"
+    color: "#d8b04a"
+    gradient: ["#6FD3F5", "#E4F8FF", "#6FD3F5"]   # title gradient (dark, light, dark)
+    aliases: [slippery, ice, slide, slip]
+    duration-minutes: 30
+    cooldown-minutes: 0
+    bossbar:
+      enabled: true
+      text: "{event} : {time}"
+      color: BLUE
+      style: NOTCHED_6
+      gradient: ["#6FD3F5", "#E4F8FF", "#6FD3F5"]
+      countdown: true
+    sounds:
+      start: {sound: "block.glass.break", volume: 0.7, pitch: 1.2}
+      end: {sound: "block.amethyst_block.resonate", volume: 0.8, pitch: 1.0}
+    titles:
+      start: {title: "<#A5B8FF>{event}", subtitle: "<#A5B8FF>{description}"}
+      end: {title: "<#A5B8FF>{event} ended", subtitle: ""}
+    messages:
+      join:
+        - "you keep sliding after you stop walking"
+        - "sneak to brake faster"
+        - "flying and gliding are not affected"
+      start:
+        text: "<#E3948F>{event} <#FFFFFF>started for <#FFFFFF>{minutes}m<#AAAAAA>: {description}"
+        sound: {sound: "block.note_block.chime", volume: 0.6, pitch: 1.4}
+      end:
+        text: "<#E3948F>{event} <#FFFFFF>has ended."
+        sound: {sound: "block.note_block.bass", volume: 0.6, pitch: 1.0}
+    start-animation:
+      enabled: true
+      duration-ticks: 40
+      interval-ticks: 5
+      layers:
+        ring: {shape: ring, particle: DUST, color: "#6FD3F5", size: 1.0, count: 36, radius: 2.5, radius-jitter: 0.1, y-jitter: 0.05, height: 1.0, particles-min: 1, particles-max: 1, spin: 10.0}
+    aura:
+      enabled: false
+      interval-ticks: 10
+      layers:
+        helix: {shape: helix, particle: DUST, color: "#6FD3F5", size: 0.6, count: 16, radius: 0.8, height: 0.1, rise: 2.0, turns: 2.0, spin: 20.0, particles-min: 1, particles-max: 1}
+    schedule:
+      mode: off
+      times: ["19:00"]
+      days: [ALL]
+      interval-minutes: 180
+    settings:
+      friction: 0.93         # per tick: higher = longer slide (0.5 - 0.99)
+      sneak-friction: 0.6    # friction while sneaking (braking)
+  speed_run:
+    enabled: true
+    display-name: "speed run"
+    description: "everyone is faster but hunger drains quicker"
+    color: "#d8b04a"
+    gradient: ["#FFB020", "#FFF0C2", "#FFB020"]   # title gradient (dark, light, dark)
+    aliases: [speedrun, speed, run, fast]
+    duration-minutes: 30
+    cooldown-minutes: 0
+    bossbar:
+      enabled: true
+      text: "{event} : {time}"
+      color: YELLOW
+      style: NOTCHED_6
+      gradient: ["#FFB020", "#FFF0C2", "#FFB020"]
+      countdown: true
+    sounds:
+      start: {sound: "entity.firework_rocket.launch", volume: 0.7, pitch: 1.0}
+      end: {sound: "block.amethyst_block.resonate", volume: 0.8, pitch: 1.0}
+    titles:
+      start: {title: "<#A5B8FF>{event}", subtitle: "<#A5B8FF>{description}"}
+      end: {title: "<#A5B8FF>{event} ended", subtitle: ""}
+    messages:
+      join:
+        - "your movement speed is +{percent}%"
+        - "your hunger drains faster, keep food ready"
+      start:
+        text: "<#E3948F>{event} <#FFFFFF>started for <#FFFFFF>{minutes}m<#AAAAAA>: {description}"
+        sound: {sound: "block.note_block.chime", volume: 0.6, pitch: 1.4}
+      end:
+        text: "<#E3948F>{event} <#FFFFFF>has ended."
+        sound: {sound: "block.note_block.bass", volume: 0.6, pitch: 1.0}
+    start-animation:
+      enabled: true
+      duration-ticks: 40
+      interval-ticks: 5
+      layers:
+        ring: {shape: ring, particle: DUST, color: "#FFB020", size: 1.0, count: 36, radius: 2.5, radius-jitter: 0.1, y-jitter: 0.05, height: 1.0, particles-min: 1, particles-max: 1, spin: 10.0}
+    aura:
+      enabled: false
+      interval-ticks: 10
+      layers:
+        helix: {shape: helix, particle: DUST, color: "#FFB020", size: 0.6, count: 16, radius: 0.8, height: 0.1, rise: 2.0, turns: 2.0, spin: 20.0, particles-min: 1, particles-max: 1}
+    schedule:
+      mode: off
+      times: ["19:00"]
+      days: [ALL]
+      interval-minutes: 180
+    settings:
+      speed-bonus: 0.3           # +30% movement speed
+      exhaustion-per-second: 0.3 # extra hunger drain (4.0 = one hunger point)
   locator_bar:
     enabled: true
     display-name: "locator bar"

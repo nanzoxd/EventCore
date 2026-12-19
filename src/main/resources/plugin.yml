@@ -157,6 +157,7 @@ permissions:
       eventcore.gui: true
       eventcore.schedule: true
       eventcore.airdrop: true
+      eventcore.roulette: true
       eventcore.ritual: true
       eventcore.altar: true
       eventcore.playerhunt: true
@@ -173,6 +174,7 @@ permissions:
   eventcore.gui: {default: op}
   eventcore.schedule: {default: op}
   eventcore.airdrop: {default: op}
+  eventcore.roulette: {default: op}
   eventcore.ritual:
     description: Use the Ritual Creator
     default: op

@@ -7,6 +7,7 @@ import org.bukkit.OfflinePlayer;
 import java.util.List;
 
 /**
+ * Event: %eventcore_event% %eventcore_event_name% %eventcore_event_time% %eventcore_event_status% %eventcore_event_count% (see EventPlaceholders)
  * %eventcore_quest_points% %eventcore_quest_completed% %eventcore_quest_rank% %eventcore_quest_active% %eventcore_quest_total%
  * %eventcore_quest_percent% %eventcore_quest_timeleft% %eventcore_quest_status%
  * %eventcore_quest_top_N_name% %eventcore_quest_top_N_points% %eventcore_quest_top_N_completed%   (N = 1-5)
@@ -24,6 +25,8 @@ public final class QuestPapi extends PlaceholderExpansion {
 
     @Override
     public String onRequest(OfflinePlayer player, String params) {
+        String ev = com.eventcore.event.EventPlaceholders.resolve(pl, params);   // %eventcore_event% ... (one expansion owns the "eventcore" identifier)
+        if (ev != null) return ev;
         if (!params.startsWith("quest_")) return null;
         String k = params.substring(6);
         if (k.startsWith("top_")) {
